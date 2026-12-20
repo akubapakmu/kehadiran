@@ -25,4 +25,15 @@ Pengguna memilih Hono.js. Rancangan, keputusan D-07, konteks sesi, dan tugas ABS
 
 ## Lingkungan pengembangan dan pencatatan manual
 
-Pengguna memilih proyek Firebase pengembangan yang sudah ada. Project ID masih terbuka. Guru piket mendapat jalur input NISN manual dengan alasan tersimpan jika kamera gagal atau QR tertinggal.
+Pengguna memilih proyek Firebase pengembangan yang sudah ada dan memberikan Project ID. Guru piket mendapat jalur input NISN manual dengan alasan tersimpan jika kamera gagal atau QR tertinggal.
+
+## Fondasi lokal
+
+- Siapkan aplikasi React dan Worker Hono.js dalam satu origin melalui Vite dan plugin Cloudflare.
+- Muat Project ID dari `.dev.vars`. API status melaporkan apakah ID terisi tanpa mengirim nilai ID ke browser.
+- Pemeriksaan lokal lulus. `npm run build` menghasilkan aset React dan Worker serta memeriksa TypeScript. Uji HTTP memastikan respons API dan rute 404. Chromium membuka hasil build dan menampilkan status Worker serta Project ID terisi.
+- Pengujian Firebase langsung terhambat. Permintaan ke Firestore mendapat 403 dari proxy workspace, dan identitas Google belum tersedia di workspace.
+
+## Serah terima sesi
+
+Percobaan terakhir ke Google OAuth dan Firestore mendapat 403 dari proxy. Permintaan akses jaringan belum disetujui pada sesi ini. Pengujian dengan akun layanan masih tertunda. Git hanya menyimpan contoh konfigurasi. Mulai sesi baru dari [Konteks](CONTEXT.md) dan tugas ABS-05.

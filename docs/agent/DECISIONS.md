@@ -16,7 +16,7 @@
 | D-10 | JPG berupa flyer rekap satu hari untuk satu kelas atau semua kelas. Isinya logo, tanggal, angka per status, dan ringkasan per kelas. Flyer tidak memuat nama dan NISN. |
 | D-11 | PDF tersedia untuk laporan dan data operasional. Hak unduh PDF dan JPG mengikuti peran. TU mencakup data operasional, kepala sekolah mencakup rekap, dan wali kelas mencakup laporan kelas yang ditugaskan. |
 | D-12 | Ketika kamera gagal atau siswa lupa membawa QR, guru piket boleh memasukkan NISN secara manual. Sistem menyimpan alasan, pelaku, sumber, dan waktu. Aturan satu catatan per siswa per hari berlaku pada kedua jalur. |
-| D-13 | Gunakan proyek Firebase pengembangan yang sudah ada. Project ID menunggu pengguna. |
+| D-13 | Gunakan proyek Firebase pengembangan yang sudah ada. Pengguna memberikan Project ID untuk konfigurasi lokal. |
 
 ## Wawancara terbuka
 
@@ -26,7 +26,7 @@
 | W-04 | Apakah wali kelas boleh mencatat izin, sakit, atau alfa, dan kapan koreksi dikunci? | Status, izin, dan audit koreksi. |
 | W-05 | Jika waktu datang tepat pada jam batas, apakah statusnya tetap Hadir? Siapa menetapkan hari libur dan menangani pemindaian di luar hari sekolah? | Penentuan status dan kalender. |
 | W-06 | Apakah staf dapat memegang beberapa peran? Seberapa jauh wali kelas bisa melihat riwayat saat penugasan berganti? | Model izin dan periode penugasan. |
-| W-07 | Apa Project ID pengembangan serta edisi dan lokasi Firestore yang dipakai? Berapa lama menyimpan catatan dan audit? | Konfigurasi pengembangan, uji, dan produksi. |
+| W-07 | Apa edisi dan lokasi Firestore proyek pengembangan? Berapa lama menyimpan catatan dan audit? | Konfigurasi pengembangan, uji, dan produksi. |
 
 ## Usulan teknis untuk pembuktian
 
