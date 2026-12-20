@@ -16,6 +16,7 @@ export default defineConfig(() => ({
     },
     env: {
       FIREBASE_PROJECT_ID: bindings.secret(),
+      FIREBASE_SERVICE_ACCOUNT_JSON: bindings.secret(),
     },
   },
 }));

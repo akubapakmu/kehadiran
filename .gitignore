@@ -4,3 +4,6 @@ dist/
 .env*
 .dev.vars*
 !.dev.vars.example
+firebase-debug.log*
+firestore-debug.log*
+*-firebase-adminsdk-*.json

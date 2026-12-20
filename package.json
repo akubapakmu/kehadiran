@@ -9,10 +9,13 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && tsc --noEmit",
+    "check:firebase": "node --experimental-strip-types --env-file-if-exists=.dev.vars scripts/check-firebase.mjs",
+    "test:firebase": "node --test scripts/firebase-smoke/check.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
     "hono": "^5.0.3",
+    "jose": "^6.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -23,6 +26,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "cf": "^1.2.0",
+    "miniflare": "5.20261216.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.4"
   }

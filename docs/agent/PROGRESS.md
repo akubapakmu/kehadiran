@@ -37,3 +37,11 @@ Pengguna memilih proyek Firebase pengembangan yang sudah ada dan memberikan Proj
 ## Serah terima sesi
 
 Percobaan terakhir ke Google OAuth dan Firestore mendapat 403 dari proxy. Permintaan akses jaringan belum disetujui pada sesi ini. Pengujian dengan akun layanan masih tertunda. Git hanya menyimpan contoh konfigurasi. Mulai sesi baru dari [Konteks](CONTEXT.md) dan tugas ABS-05.
+
+## ABS-05 — Klien Firestore dan uji emulator
+
+- Koordinator menambahkan binding secret Worker dan klien REST baca-saja pada `src/worker/firestore.ts`. Pemeriksaan `npm run check:firebase` memakai klien yang sama untuk mendapatkan metadata database. Balasan `/api/health` hanya melaporkan apakah konfigurasi terisi.
+- Pilihan pengguna pada sesi sebelumnya adalah mulai dengan pengujian lokal karena edisi dan lokasi database belum diketahui. Uji Workerd lulus dengan pertukaran token OAuth simulasi, pembacaan dokumen contoh di Firestore Emulator, serta penolakan akses langsung dari klien.
+- Uji Firebase Auth Emulator lulus. Login sandi dan Google simulasi memakai UID yang sama setelah penautan dan masing-masing menghasilkan cookie sesi emulator.
+- `npm run build` lulus. Di workspace ini, permintaan daftar database mencapai Google dan mendapat HTTP 401 tanpa kredensial. Edisi dan lokasi proyek pengembangan masih menunggu akun layanan berizin.
+- Rute login, validasi sesi staf, dan pemeriksaan penyedia Google pada proyek pengembangan masih terbuka. [Instruksi pemeriksaan dan emulator](../../README.md)

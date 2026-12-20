@@ -6,7 +6,7 @@
 | ABS-02 | Rancangan awal, workflow, dan catatan keputusan | Selesai | Koordinator. Dokumen tahap rancangan tersimpan di repo aplikasi. |
 | ABS-03 | Pasang Impeccable lokal di repo aplikasi | Selesai | Koordinator. Skill Codex 4.13.16 tersedia di `.agents/skills/impeccable`. |
 | ABS-04 | Lanjutkan wawancara aturan operasional | Menunggu | Pengguna dan koordinator. Lihat W-03 hingga W-07. |
-| ABS-05 | Siapkan React dan API Hono.js dengan TypeScript pada Cloudflare Workers. Uji integrasi Firebase Auth dan Firestore di pengembangan | Terhambat | Fondasi lokal tersedia. Uji proyek Firebase menunggu akses jaringan dan identitas Google yang berizin. |
+| ABS-05 | Siapkan React dan API Hono.js dengan TypeScript pada Cloudflare Workers. Uji integrasi Firebase Auth dan Firestore di pengembangan | Berjalan | Koordinator menyiapkan klien Firestore dan uji emulator. Verifikasi proyek pengembangan menunggu secret akun layanan. |
 | ABS-06 | Buat data siswa, kelas, dan impor XLSX | Menunggu | Sesudah skema siswa dan aturan Excel disepakati. |
 | ABS-07 | Buat pemindai QR laptop dan HP, pencatatan NISN manual oleh guru piket, dan penulisan absensi harian | Menunggu | Terapkan D-12 pada kedua jalur. Uji bahwa pencatatan bersamaan menghasilkan satu catatan. |
 | ABS-08 | Buat koreksi wali kelas dan rekap kepala sekolah | Menunggu | Setelah kontrak absensi dan batas koreksi tersedia. |

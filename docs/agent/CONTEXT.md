@@ -9,9 +9,8 @@
 - Repo aplikasi adalah [sigrak/spensada-kehadiran](https://github.com/sigrak/spensada-kehadiran).
 - Guru piket bisa memindai dari webcam laptop atau kamera HP. Tabel mendukung pengurutan dan filter melalui TanStack Table.
 - Guru piket bisa mencatat dengan NISN dan alasan saat kamera gagal atau QR tertinggal. Pencatatan manual dan pemindaian memakai aturan satu catatan per hari yang sama.
-- Ikuti [README](../../README.md) untuk menjalankan fondasi React dan Hono.js. Endpoint `/api/health` menunjukkan status Worker dan apakah Project ID terisi.
-- Isi ulang `FIREBASE_PROJECT_ID` di `.dev.vars` jika workspace baru belum memilikinya. Ambil ID proyek pengembangan yang disepakati di sesi sebelumnya.
-- Untuk melanjutkan ABS-05, periksa akses jaringan ke `oauth2.googleapis.com`, `firestore.googleapis.com`, dan `identitytoolkit.googleapis.com`. Setelah akses tersedia, gunakan kredensial Google yang berizin untuk memverifikasi proyek sebelum menyambungkan Firebase Auth dan Firestore.
+- Ikuti [README](../../README.md) untuk menjalankan fondasi React dan Hono.js, uji emulator, dan pemeriksaan baca-saja Firebase.
+- Untuk ABS-05, isi `FIREBASE_PROJECT_ID` dengan ID proyek pengembangan yang disepakati. Endpoint Google dapat dijangkau dari workspace sesi ini. Pasang `FIREBASE_SERVICE_ACCOUNT_JSON` sebagai secret Codex Cloud untuk menjalankan `npm run check:firebase` dan mengonfirmasi edisi dan lokasi database.
 - JPG adalah flyer rekap harian satu kelas atau semua kelas. Flyer memuat angka ringkasan tanpa nama atau NISN. PDF mencakup laporan dan data operasional sesuai akses.
 - Dua logo ada di percakapan. Tempatkan berkas logo asli saat tersedia sebagai file di workspace. Gunakan logo PRIMA landscape untuk header dan lambang SMP 1 Dawe persegi untuk ikon.
 - Gunakan data siswa contoh saat membuat contoh, menguji, atau meninjau perubahan.
