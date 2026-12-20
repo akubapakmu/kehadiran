@@ -45,3 +45,7 @@ Percobaan terakhir ke Google OAuth dan Firestore mendapat 403 dari proxy. Permin
 - Uji Firebase Auth Emulator lulus. Login sandi dan Google simulasi memakai UID yang sama setelah penautan dan masing-masing menghasilkan cookie sesi emulator.
 - `npm run build` lulus. Di workspace ini, permintaan daftar database mencapai Google dan mendapat HTTP 401 tanpa kredensial. Edisi dan lokasi proyek pengembangan masih menunggu akun layanan berizin.
 - Rute login, validasi sesi staf, dan pemeriksaan penyedia Google pada proyek pengembangan masih terbuka. [Instruksi pemeriksaan dan emulator](../../README.md)
+
+## ABS-05 — Verifikasi Firestore pengembangan
+
+Akun layanan yang diberikan pengguna berhasil mendapatkan token baca dan mengambil metadata Firestore. Google melaporkan satu database bernama `spensada`, edisi `ENTERPRISE`, mode `FIRESTORE_NATIVE`, dan lokasi `asia-southeast2` (Jakarta). Pemeriksaan hanya meminta metadata database. Gunakan nama database tersebut untuk akses data dari Worker.

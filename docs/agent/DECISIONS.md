@@ -26,7 +26,7 @@
 | W-04 | Apakah wali kelas boleh mencatat izin, sakit, atau alfa, dan kapan koreksi dikunci? | Status, izin, dan audit koreksi. |
 | W-05 | Jika waktu datang tepat pada jam batas, apakah statusnya tetap Hadir? Siapa menetapkan hari libur dan menangani pemindaian di luar hari sekolah? | Penentuan status dan kalender. |
 | W-06 | Apakah staf dapat memegang beberapa peran? Seberapa jauh wali kelas bisa melihat riwayat saat penugasan berganti? | Model izin dan periode penugasan. |
-| W-07 | Apa edisi dan lokasi Firestore proyek pengembangan? Berapa lama menyimpan catatan dan audit? | Konfigurasi pengembangan, uji, dan produksi. |
+| W-07 | Berapa lama menyimpan catatan dan audit? | Kebijakan retensi pengembangan dan produksi. Edisi dan lokasi Firestore sudah diverifikasi. |
 
 ## Usulan teknis untuk pembuktian
 
