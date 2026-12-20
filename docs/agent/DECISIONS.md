@@ -15,16 +15,18 @@
 | D-09 | Pemindaian NISN memakai kamera browser di laptop atau HP. Tabel mendukung pengurutan dan filter. |
 | D-10 | JPG berupa flyer rekap satu hari untuk satu kelas atau semua kelas. Isinya logo, tanggal, angka per status, dan ringkasan per kelas. Flyer tidak memuat nama dan NISN. |
 | D-11 | PDF tersedia untuk laporan dan data operasional. Hak unduh PDF dan JPG mengikuti peran. TU mencakup data operasional, kepala sekolah mencakup rekap, dan wali kelas mencakup laporan kelas yang ditugaskan. |
+| D-12 | Ketika kamera gagal atau siswa lupa membawa QR, guru piket boleh memasukkan NISN secara manual. Sistem menyimpan alasan, pelaku, sumber, dan waktu. Aturan satu catatan per siswa per hari berlaku pada kedua jalur. |
+| D-13 | Gunakan proyek Firebase pengembangan yang sudah ada. Project ID menunggu pengguna. |
 
 ## Wawancara terbuka
 
 | ID | Pertanyaan | Pengaruh |
 | --- | --- | --- |
 | W-03 | Apakah Excel cukup untuk impor data siswa dan ekspor rekap? Saat NISN sudah ada, baris memperbarui data atau menunggu keputusan TU? | Kolom templat dan aturan impor. |
-| W-04 | Siapa boleh mencatat manual ketika kamera gagal? Apakah wali kelas boleh mencatat izin, sakit, atau alfa, dan kapan koreksi dikunci? | Status, izin, audit, dan pengujian alur cadangan. |
+| W-04 | Apakah wali kelas boleh mencatat izin, sakit, atau alfa, dan kapan koreksi dikunci? | Status, izin, dan audit koreksi. |
 | W-05 | Jika waktu datang tepat pada jam batas, apakah statusnya tetap Hadir? Siapa menetapkan hari libur dan menangani pemindaian di luar hari sekolah? | Penentuan status dan kalender. |
 | W-06 | Apakah staf dapat memegang beberapa peran? Seberapa jauh wali kelas bisa melihat riwayat saat penugasan berganti? | Model izin dan periode penugasan. |
-| W-07 | Proyek, edisi, dan lokasi Firestore mana yang dipakai? Berapa lama menyimpan catatan dan audit? | Konfigurasi pengembangan, uji, dan produksi. |
+| W-07 | Apa Project ID pengembangan serta edisi dan lokasi Firestore yang dipakai? Berapa lama menyimpan catatan dan audit? | Konfigurasi pengembangan, uji, dan produksi. |
 
 ## Usulan teknis untuk pembuktian
 

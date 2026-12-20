@@ -22,3 +22,7 @@ Pengguna memilih Hono.js. Rancangan, keputusan D-07, konteks sesi, dan tugas ABS
 | Kamera dan tabel | Rancangan mencakup webcam laptop, kamera HP, pengurutan, filter, dan halaman tabel. |
 | Ekspor | Pengguna menyetujui flyer JPG harian berisi angka saja dan PDF untuk laporan serta data operasional. Hak unduh mengikuti izin TU, kepala sekolah, dan wali kelas. |
 | Pemeriksaan | Tautan lokal, tabel dokumen, ID tugas dan keputusan, serta berkas skill Impeccable cocok dengan distribusi resmi. Logo dicatat sebagai rujukan visual sampai berkas aslinya tersedia. |
+
+## Lingkungan pengembangan dan pencatatan manual
+
+Pengguna memilih proyek Firebase pengembangan yang sudah ada. Project ID masih terbuka. Guru piket mendapat jalur input NISN manual dengan alasan tersimpan jika kamera gagal atau QR tertinggal.

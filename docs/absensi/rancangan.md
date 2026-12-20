@@ -15,7 +15,7 @@ Gunakan kedua aset yang dikirim dalam wawancara. Logo landscape berisi tulisan P
 | Admin | Mengelola akun staf, hak akses, penugasan wali kelas, kalender sekolah, zona waktu, dan jam batas terlambat. |
 | Kepala sekolah | Melihat rekap sekolah dan kelas. Mengekspor rekap yang dapat dilihat ke PDF atau flyer JPG. |
 | TU | Mengelola data siswa dan kelas, mengimpor Excel, dan mengekspor seluruh laporan serta data operasional sesuai format yang tersedia. |
-| Guru piket | Membuka kamera dan mencatat kedatangan. Melihat hasil pemindaian yang diperlukan untuk memeriksa identitas siswa. |
+| Guru piket | Memindai QR dan memeriksa identitas siswa dari hasilnya. Ketika kamera gagal atau siswa lupa membawa QR, guru piket boleh memasukkan NISN dan alasan untuk mencatat kedatangan. |
 | Wali kelas | Melihat dan mengoreksi catatan kelas yang ditugaskan. Menyertakan alasan saat mengoreksi. Mengekspor PDF laporan dan flyer JPG untuk kelas yang ditugaskan. |
 | Siswa | Membawa kartu QR. Data siswa dikelola TU. |
 
@@ -26,7 +26,7 @@ Worker memeriksa izin pada setiap operasi, termasuk pembacaan dan ekspor. Akses 
 | Layar | Fungsi |
 | --- | --- |
 | Masuk | Form username dan kata sandi, tombol Masuk dengan Google, serta status akses akun staf. |
-| Pindai QR | Tombol Mulai kamera, pratinjau webcam laptop atau kamera HP, dan hasil siswa, kelas, jam, serta status. Pilih kamera jika ada beberapa perangkat. Tombol Berhenti menutup kamera. |
+| Pindai QR | Tombol Mulai kamera, pratinjau webcam laptop atau kamera HP, dan hasil siswa, kelas, jam, serta status. Pilih kamera jika ada beberapa perangkat. Tombol Berhenti menutup kamera. Formulir Catat manual meminta NISN dan alasan. |
 | Absensi kelas | Tabel catatan dengan pengurutan dan filter. Wali kelas dapat membuka formulir koreksi dengan alasan. |
 | Data siswa | Pencarian siswa, pengelolaan kelas, templat XLSX, pratinjau impor, dan keluaran QR yang disepakati. |
 | Rekap | Tabel ringkasan per tanggal, kelas, dan status. Pengguna dapat memilih PDF atau flyer JPG harian sesuai izin. |
@@ -45,6 +45,10 @@ Layar pindai bisa dipakai dengan satu tangan di HP dan dapat menampung pratinjau
 7. Wali kelas mengajukan koreksi sesuai izin kelas. Worker menyimpan perubahan dan catatan audit dalam satu transaksi. Isi audit mencakup pelaku, waktu, alasan, serta perubahan sebelumnya dan sesudahnya.
 
 Bedakan keadaan izin ditolak, kamera tidak ditemukan, dan kamera sedang dipakai aplikasi lain. Saat koneksi putus, pemindai menampilkan bahwa hasil simpan belum dikonfirmasi. Guru piket bisa mengulang setelah tersambung. QR statis dapat disalin, sehingga guru piket mencocokkan nama dan kelas pada layar dengan siswa yang datang.
+
+### Pencatatan manual
+
+Guru piket membuka Catat manual jika kamera gagal atau siswa lupa membawa QR. Guru memasukkan NISN dan alasan. Worker memeriksa izin guru piket, NISN, siswa aktif, hari sekolah, dan alasan yang wajib diisi. Gunakan tanggal lokal, jam server, dan transaksi yang sama dengan pemindaian QR. Simpan sumber Manual, alasan, UID guru piket, dan waktu pencatatan pada catatan yang dibuat. Jika pemindaian dan input manual masuk bersamaan, pertahankan satu catatan dan tampilkan hasil yang sudah tersimpan.
 
 ## Tabel dan filter
 
@@ -98,7 +102,7 @@ Admin menetapkan username unik dan email Google yang diizinkan bagi staf. Nama p
 | `staff/{uid}` dan `staffUsernames/{username}` | Status aktif, izin, email Google yang diizinkan, dan indeks username privat. |
 | `classes/{id}` dan `classAssignments/{id}` | Kelas per periode serta UID wali kelas dan masa penugasannya. |
 | `students/{id}` dan `studentNisns/{nisn}` | Data siswa dan indeks NISN unik. Pendaftaran serta perubahan indeks terjadi dalam transaksi. |
-| `attendanceDays/{date}/entries/{studentId}` | Satu catatan kedatangan per hari. Simpan jam, status, sumber, dan kelas saat pencatatan. |
+| `attendanceDays/{date}/entries/{studentId}` | Satu catatan kedatangan per hari. Simpan jam, status, sumber, pelaku, dan kelas saat pencatatan. Catatan manual juga menyimpan alasan. |
 | `attendanceDays/{date}/entries/{studentId}/changes/{id}` | Riwayat koreksi dengan pelaku, alasan, dan perubahan. |
 
 Simpan perubahan kelas tanpa mengubah kelas pada catatan lama. Jika konfigurasi jam berubah, catatan terdahulu menyimpan status awalnya. Simpan kredensial Firebase untuk Worker sebagai secret. Firestore Security Rules menutup jalur data langsung dari browser. Akun layanan Worker mendapat izin sesuai operasi yang diperlukan.
@@ -110,6 +114,7 @@ Simpan perubahan kelas tanpa mengubah kelas pada catatan lama. Jika konfigurasi 
 | `POST /api/auth/username`, `POST /api/auth/google`, `POST /api/auth/logout` | Memulai atau mengakhiri sesi staf. |
 | `GET /api/me` | Mengambil profil dan kemampuan staf aktif. |
 | `POST /api/attendance/scans` | Mencatat kehadiran dari NISN atau mengembalikan hasil sebelumnya. |
+| `POST /api/attendance/manual` | Mencatat kehadiran dari NISN dan alasan. Akses untuk guru piket. |
 | `GET /api/attendance`, `PATCH /api/attendance/:date/:studentId` | Melihat dan mengoreksi catatan berdasarkan cakupan akses. |
 | `POST /api/students/imports/preview`, `POST /api/students/imports/:id/commit` | Memeriksa berkas, menampilkan hasil per baris, dan menyimpan impor. |
 | `GET /api/reports/attendance` | Mengambil rekap berdasarkan tanggal atau rentang tanggal dan filter kelas. Mendukung cakupan satu kelas atau semua kelas untuk flyer harian. |
@@ -124,7 +129,8 @@ Simpan perubahan kelas tanpa mengubah kelas pada catatan lama. Jika konfigurasi 
 ## Kriteria penerimaan versi pertama
 
 - Guru piket dapat memindai kartu di browser dari webcam laptop dan kamera HP. Hasil memuat nama, kelas, jam, dan status. Uji izin kamera, pemilihan perangkat, dan pelepasan kamera saat menutup pemindai.
-- Dua pemindaian bersamaan terhadap NISN yang sama menghasilkan satu catatan pada hari sekolah yang sama.
+- Guru piket bisa memasukkan NISN manual dengan alasan yang tersimpan. API menolak alasan kosong dan permintaan dari staf tanpa izin guru piket.
+- Pemindaian dan pencatatan manual bersamaan terhadap NISN yang sama menghasilkan satu catatan pada hari sekolah yang sama.
 - Jam sekolah dan zona waktu menghasilkan tanggal serta status yang tepat, termasuk di sekitar pergantian hari.
 - Login username dan Google yang diizinkan membuka profil staf yang sama. Google tanpa izin dan akun staf nonaktif tidak dapat membuka data.
 - Wali kelas hanya dapat membuka dan mengoreksi catatan sesuai penugasan. Koreksi menyimpan alasan dan pelaku.
