@@ -1,6 +1,8 @@
 import { bindings, defineConfig } from "cf/config";
 import * as entrypoint from "./src/worker/index.ts" with { type: "cf-worker" };
 
+const r2BucketName = process.env.R2_BUCKET_NAME?.trim() || "spensada-kehadiran-local";
+
 export default defineConfig(() => ({
   worker: {
     name: "spensada-kehadiran",
@@ -15,7 +17,11 @@ export default defineConfig(() => ({
       traces: { enabled: true },
     },
     env: {
+      STORAGE: bindings.r2({ name: r2BucketName }),
+      FIREBASE_SERVICE_ACCOUNT_JSON: bindings.secret(),
       FIREBASE_PROJECT_ID: bindings.secret(),
+      FIREBASE_WEB_API_KEY: bindings.secret(),
+      SESSION_SECRET: bindings.secret(),
     },
   },
 }));

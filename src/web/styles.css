@@ -1,38 +1,37 @@
-:root {
-  color: #122b39;
-  background: #f5f8fa;
-  font-family: system-ui, sans-serif;
+@import "tailwindcss";
+
+@theme {
+  --color-background: #f6f8fa;
+  --color-surface: #ffffff;
+  --color-foreground: #102432;
+  --color-muted: #e9eff4;
+  --color-muted-foreground: #465d6e;
+  --color-border: #cedbe4;
+  --color-primary: #14496b;
+  --color-primary-foreground: #ffffff;
+  --color-ring: #14496b;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-body {
-  margin: 0;
-}
+@layer base {
+  html {
+    color-scheme: light;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
 
-main {
-  max-width: 38rem;
-  margin-inline: auto;
-  padding: clamp(2rem, 8vw, 5rem) 1.5rem;
-}
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+  }
 
-h1 {
-  margin: 0 0 1.5rem;
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-}
-
-dl {
-  margin: 0;
-}
-
-dl div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
-  padding-block: 0.875rem;
-  border-bottom: 1px solid #c7d9e3;
-}
-
-dd {
-  margin: 0;
-  font-weight: 600;
+  ::selection {
+    background-color: #14496b;
+    color: #ffffff;
+  }
 }

@@ -1,24 +1,67 @@
 # PRIMA Absensi SMP 1 Dawe Kudus
 
-Aplikasi absensi kedatangan siswa. Guru piket memindai QR berisi NISN dengan kamera laptop atau HP. Sistem mencatat satu kehadiran per siswa per hari. Siswa cukup membawa QR.
+Aplikasi absensi kedatangan siswa berbasis QR NISN. Guru piket memindai QR dengan kamera laptop atau HP (atau mencatat manual dengan alasan bila kamera/kartu terkendala). Sistem menyimpan satu catatan kehadiran per siswa per hari sekolah.
 
-Rancangan memakai React dan TanStack Table untuk antarmuka, Hono.js dengan TypeScript di Cloudflare Workers untuk API, serta Firebase Auth dan Firestore. Staf dapat mengunduh laporan PDF dan flyer JPG rekap harian sesuai izin.
+## Tech Stack
 
-## Jalankan fondasi lokal
+- **Backend & Hosting:** Hono 5 + TypeScript pada Cloudflare Workers (`cf` & `@cloudflare/vite-plugin`, single-origin), validasi Zod + `@hono/zod-validator`, kontrak end-to-end **Hono RPC**, JWT/sesi via `jose`, zona waktu via `date-fns` + `@date-fns/tz`.
+- **Database & Auth:** Cloud Firestore (REST API + Service Account dari Worker) & Firebase Authentication.
+- **Object Storage:** Cloudflare R2 (1 bucket privat dengan binding `STORAGE`, seluruh akses lewat Worker untuk `school-assets/`, `exports/`, `imports/`, `students/`, dan `backups/`).
+- **Frontend & UI:** React 19 + Vite 8 + TanStack Router, TanStack Query, TanStack Table + Tailwind CSS v4 + shadcn/ui + Radix UI + Hugeicons + React Hook Form + Sonner.
+- **QR & Ekspor:** `barcode-detector` (`zxing-wasm`), `qrcode`, `exceljs` (lazy), `jspdf` + `jspdf-autotable`, dan Canvas JPG.
+- **Tooling Repo:** `pnpm`, Biome, Vitest, dan GitHub Actions CI/CD.
 
-Gunakan Node.js 22.12 atau yang lebih baru. Salin `.dev.vars.example` ke `.dev.vars` dan isi `FIREBASE_PROJECT_ID` dengan ID proyek pengembangan.
+## Menjalankan Secara Lokal
 
-```sh
-npm ci
-npm run dev
-```
+Gunakan Node.js `>=22.19.0` dan `pnpm >=10`.
 
-Halaman utama memeriksa API Hono.js pada origin yang sama. Endpoint `/api/health` melaporkan status Worker dan apakah Project ID terisi. Status tersebut hanya memeriksa konfigurasi lokal. Gunakan `npm run build` untuk memastikan tipe TypeScript dan hasil build React serta Worker.
+1. Salin berkas contoh konfigurasi lokal (keduanya diabaikan oleh Git):
 
-## Rancangan dan workflow
+   ```sh
+   cp .dev.vars.example .dev.vars
+   cp .env.example .env.local
+   ```
+2. Pasang dependensi dan jalankan server pengembangan:
+
+   ```sh
+   pnpm install
+   pnpm dev
+   ```
+
+Halaman utama memeriksa endpoint `/api/health` melalui Hono RPC untuk memverifikasi koneksi Worker, binding R2 lokal, dan kelengkapan variabel lingkungan tanpa mengekspos nilai secret ke browser.
+
+## Perintah Utama
+
+| Perintah                                         | Fungsi                                                              |
+| ------------------------------------------------ | ------------------------------------------------------------------- |
+| `pnpm dev`                                       | Menjalankan Vite + Cloudflare Worker lokal                          |
+| `pnpm lint`                                      | Menjalankan pemeriksaan lint dan format Biome                       |
+| `pnpm lint:fix`                                  | Memperbaiki lint dan format otomatis dengan Biome                   |
+| `pnpm typecheck`                                 | Regenerasi tipe Cloudflare (`cf workers types`) dan cek TypeScript  |
+| `pnpm test`                                      | Menjalankan seluruh unit test Vitest                                |
+| `pnpm build`                                     | Membangun bundle React + Worker dan memeriksa TypeScript            |
+| `pnpm secrets:sync -- --from-dev-vars --dry-run` | Uji dry-run sinkronisasi secret ke Cloudflare Workers               |
+| `pnpm run cf:deploy`                             | Membangun dan mendeploy Worker + secret secara atomik ke Cloudflare |
+
+## Konfigurasi Secret GitHub & Cloudflare
+
+Seluruh 13 secret berikut sudah terpasang di GitHub Repository Secrets `akubapakmu/kehadiran` dan terhubung otomatis di `.github/workflows/deploy.yml`:
+
+| Secret                                                                                                   | Lokasi                        | Fungsi                                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`                                                                                   | GitHub Secret                 | Autentikasi `cf deploy` & sync secret di CI/CD                                                                                                 |
+| `R2_ACCOUNT_ID`                                                                                          | GitHub Secret                 | Dipakai sebagai `CLOUDFLARE_ACCOUNT_ID` untuk deploy Worker & R2                                                                               |
+| `R2_BUCKET_NAME`                                                                                         | GitHub Secret                 | Nama bucket R2 production yang dibaca `cloudflare.config.ts`                                                                                   |
+| `FIREBASE_SERVICE_ACCOUNT_JSON`                                                                          | GitHub Secret & Worker Secret | Kredensial akun layanan Firestore REST di Worker                                                                                               |
+| `FIREBASE_WEB_API_KEY`                                                                                   | GitHub Secret & Worker Secret | Login username + kata sandi via Firebase Identity Toolkit                                                                                      |
+| `SESSION_SECRET`                                                                                         | GitHub Secret & Worker Secret | Secret acak >=32 karakter untuk signing sesi & CSRF (`jose`)                                                                                   |
+| `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID` | GitHub Secret (build Vite)    | Konfigurasi Firebase Web SDK untuk tombol Masuk dengan Google (`VITE_FIREBASE_PROJECT_ID` juga dipakai sebagai fallback `FIREBASE_PROJECT_ID`) |
+| `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`                                                | GitHub Secret                 | Kredensial S3-compatible R2 (backup/tooling eksternal)                                                                                         |
+
+## Rancangan dan Workflow
 
 - [Rancangan aplikasi](docs/absensi/rancangan.md)
 - [Keputusan wawancara](docs/agent/DECISIONS.md)
 - [Cara kerja agen](docs/agent/README.md)
-- [Daftar tugas dan kriteria penyelesaiannya](docs/agent/TASKS.md)
-- [Skill Impeccable untuk Codex](.agents/skills/impeccable/SKILL.md)
+- [Daftar tugas](docs/agent/TASKS.md)
+- [Skill Impeccable](.agents/skills/impeccable/SKILL.md)
