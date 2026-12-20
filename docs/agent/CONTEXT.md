@@ -9,7 +9,7 @@
 - Repo aplikasi adalah [sigrak/spensada-kehadiran](https://github.com/sigrak/spensada-kehadiran).
 - Guru piket bisa memindai dari webcam laptop atau kamera HP. Tabel mendukung pengurutan dan filter melalui TanStack Table.
 - Guru piket bisa mencatat dengan NISN dan alasan saat kamera gagal atau QR tertinggal. Pencatatan manual dan pemindaian memakai aturan satu catatan per hari yang sama.
-- Pengguna memilih proyek Firebase pengembangan yang sudah ada. Tunggu Project ID sebelum menyiapkan koneksi ke proyek.
+- Pengguna memberikan Project ID Firebase pengembangan. ID berada di `.dev.vars` pada workspace saat ini. Akses Google dan Firestore masih diperlukan untuk pengujian langsung.
 - JPG adalah flyer rekap harian satu kelas atau semua kelas. Flyer memuat angka ringkasan tanpa nama atau NISN. PDF mencakup laporan dan data operasional sesuai akses.
 - Dua logo ada di percakapan. Tempatkan berkas logo asli saat tersedia sebagai file di workspace. Gunakan logo PRIMA landscape untuk header dan lambang SMP 1 Dawe persegi untuk ikon.
 - Gunakan data siswa contoh saat membuat contoh, menguji, atau meninjau perubahan.
