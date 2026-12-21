@@ -25,6 +25,7 @@ export interface WorkerRuntimeChecks {
 export interface ResolvedWorkerEnv {
   checks: WorkerRuntimeChecks;
   firebaseProjectId?: string;
+  firebaseProjectMismatch: boolean;
   firebaseServiceAccount?: FirebaseServiceAccount;
   firebaseWebApiKey?: string;
   sessionSecret?: string;
@@ -54,11 +55,17 @@ export function inspectWorkerEnv(env: WorkerEnvInput): ResolvedWorkerEnv {
   const serviceAccountResult = parseFirebaseServiceAccount(parsed.FIREBASE_SERVICE_ACCOUNT_JSON);
   const firebaseProjectId =
     serviceAccountResult.data?.project_id || parsed.FIREBASE_PROJECT_ID || undefined;
+  const firebaseProjectMismatch = Boolean(
+    parsed.FIREBASE_PROJECT_ID &&
+      serviceAccountResult.data?.project_id &&
+      parsed.FIREBASE_PROJECT_ID !== serviceAccountResult.data.project_id,
+  );
   const sessionSecret =
     parsed.SESSION_SECRET && parsed.SESSION_SECRET.length >= 32 ? parsed.SESSION_SECRET : undefined;
 
   return {
     firebaseProjectId,
+    firebaseProjectMismatch,
     firebaseServiceAccount: serviceAccountResult.data,
     firebaseWebApiKey: parsed.FIREBASE_WEB_API_KEY || undefined,
     sessionSecret,
