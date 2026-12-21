@@ -1,10 +1,14 @@
 import { z } from "zod";
-import { type FirebaseServiceAccount, parseFirebaseServiceAccount } from "../../shared/env.ts";
+import {
+  type FirebaseServiceAccount,
+  parseFirebaseServiceAccount,
+  sanitizeEnvString,
+} from "../../shared/env.ts";
 
 const WorkerSecretEnvSchema = z.object({
   FIREBASE_SERVICE_ACCOUNT_JSON: z.string().optional(),
-  FIREBASE_PROJECT_ID: z.string().trim().optional(),
-  FIREBASE_WEB_API_KEY: z.string().trim().optional(),
+  FIREBASE_PROJECT_ID: z.preprocess((value) => sanitizeEnvString(value), z.string().optional()),
+  FIREBASE_WEB_API_KEY: z.preprocess((value) => sanitizeEnvString(value), z.string().optional()),
   SESSION_SECRET: z.string().trim().optional(),
   FIRESTORE_EMULATOR_HOST: z.string().trim().optional(),
   FIREBASE_AUTH_EMULATOR_HOST: z.string().trim().optional(),

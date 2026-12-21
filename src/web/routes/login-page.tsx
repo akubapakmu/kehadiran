@@ -450,6 +450,40 @@ export function LoginPage() {
             </div>
           )}
 
+          {(setupQuery.isError || setupQuery.data?.backendError) && (
+            <div
+              role="alert"
+              className="mb-5 space-y-2.5 rounded-lg border border-rose-700/25 bg-rose-50 px-4 py-3 text-sm text-rose-900"
+            >
+              <div className="flex items-start gap-2.5">
+                <HugeiconsIcon
+                  icon={AlertCircleIcon}
+                  size={18}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className="mt-0.5 shrink-0"
+                />
+                <div className="space-y-1">
+                  <p className="font-medium">Gagal terhubung ke layanan Firestore</p>
+                  <p className="text-xs leading-relaxed">
+                    {setupQuery.data?.backendError?.message ||
+                      setupQuery.error?.message ||
+                      "Periksa konfigurasi Firebase Service Account dan database Firestore."}
+                  </p>
+                </div>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void setupQuery.refetch()}
+                disabled={setupQuery.isFetching}
+              >
+                {setupQuery.isFetching ? "Memeriksa…" : "Coba periksa ulang"}
+              </Button>
+            </div>
+          )}
+
           {!setupQuery.isPending && needsBootstrap && (
             <BootstrapAdminForm onSuccess={completeSignIn} />
           )}

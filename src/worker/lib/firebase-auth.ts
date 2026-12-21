@@ -32,6 +32,8 @@ export function internalStaffAuthEmail(uid: string): string {
   return `${uid}@staff-auth.spensada.internal`;
 }
 
+const defaultFetch: typeof fetch = (input, init) => fetch(input, init);
+
 export type PasswordVerifyResult =
   { ok: true } | { ok: false; reason: "invalid_credentials" | "rate_limited" | "upstream_error" };
 
@@ -42,7 +44,7 @@ export async function verifyPasswordWithIdentityToolkit(params: {
   emulatorHost?: string;
   fetchFn?: typeof fetch;
 }): Promise<PasswordVerifyResult> {
-  const fetchFn = params.fetchFn ?? fetch;
+  const fetchFn = params.fetchFn ?? defaultFetch;
   const emulatorBase = normalizeEmulatorBase(params.emulatorHost);
   const baseUrl = emulatorBase ?? "https://identitytoolkit.googleapis.com";
   const effectiveKey = params.apiKey || (emulatorBase ? "local-emulator-key" : "");
@@ -106,7 +108,7 @@ export async function upsertIdentityToolkitUser(params: {
   emulatorHost?: string;
   fetchFn?: typeof fetch;
 }): Promise<void> {
-  const fetchFn = params.fetchFn ?? fetch;
+  const fetchFn = params.fetchFn ?? defaultFetch;
   const emulatorBase = normalizeEmulatorBase(params.emulatorHost);
   const baseUrl = emulatorBase ?? "https://identitytoolkit.googleapis.com";
   const authHeader = `Bearer ${params.accessToken || "owner"}`;
@@ -208,7 +210,7 @@ export async function verifyFirebaseIdToken(params: {
   const emulatorBase = normalizeEmulatorBase(params.emulatorHost);
 
   if (emulatorBase) {
-    const fetchFn = params.fetchFn ?? fetch;
+    const fetchFn = params.fetchFn ?? defaultFetch;
     const response = await fetchFn(
       `${emulatorBase}/v1/accounts:lookup?key=${encodeURIComponent(params.apiKey || "local-emulator-key")}`,
       {
