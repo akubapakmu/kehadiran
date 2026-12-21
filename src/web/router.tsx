@@ -1,202 +1,203 @@
-import { AlertCircleIcon, CheckmarkCircle02Icon, RefreshIcon } from "@hugeicons/core-free-icons";
+import { AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import type { StaffRole } from "@shared/domain";
 import { useQuery } from "@tanstack/react-query";
-import { createRootRoute, createRoute, createRouter, Outlet } from "@tanstack/react-router";
-import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Link,
+  Outlet,
+  useNavigate,
+} from "@tanstack/react-router";
+import { type ReactNode, useEffect } from "react";
+import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
-import { apiClient } from "@/lib/api";
-import { isGoogleAuthConfigured } from "@/lib/env";
+import { Skeleton } from "@/components/ui/skeleton";
+import { hasAnyRole, type MePayload, meQueryOptions } from "@/lib/auth";
+import { AdminPage } from "@/routes/admin-page";
+import { HomePage } from "@/routes/home-page";
+import { LoginPage } from "@/routes/login-page";
+import { PlaceholderPage } from "@/routes/placeholder-page";
 
-async function fetchHealth() {
-  const response = await apiClient.api.health.$get();
-  if (!response.ok) {
-    throw new Error("API Worker tidak mengembalikan status sehat.");
-  }
-  return response.json();
-}
+function ProtectedLayout({
+  allowedRoles,
+  children,
+}: {
+  allowedRoles?: readonly StaffRole[];
+  children: (session: MePayload) => ReactNode;
+}) {
+  const navigate = useNavigate();
+  const meQuery = useQuery(meQueryOptions);
 
-function RootLayout() {
-  return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-5 py-4">
-          <div className="flex items-center gap-3">
-            <span
-              className="inline-flex size-9 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground"
-              aria-hidden="true"
-            >
-              PR
-            </span>
-            <div>
-              <p className="text-sm font-semibold tracking-tight text-foreground">PRIMA Absensi</p>
-              <p className="text-xs text-muted-foreground">SMP 1 Dawe Kudus</p>
-            </div>
-          </div>
-          <Badge variant="default">Fondasi Stack</Badge>
-        </div>
-      </header>
-      <main className="mx-auto max-w-3xl px-5 py-10">
-        <Outlet />
-      </main>
-    </div>
-  );
-}
+  const isUnauthenticated = meQuery.isSuccess && !meQuery.data;
 
-interface StatusRowProps {
-  label: string;
-  ok: boolean;
-  okText: string;
-  pendingText: string;
-}
-
-function StatusRow({ label, ok, okText, pendingText }: StatusRowProps) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3.5 last:border-b-0">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="m-0">
-        <Badge variant={ok ? "success" : "warning"}>
-          <HugeiconsIcon
-            icon={ok ? CheckmarkCircle02Icon : AlertCircleIcon}
-            size={14}
-            strokeWidth={2}
-            aria-hidden="true"
-          />
-          {ok ? okText : pendingText}
-        </Badge>
-      </dd>
-    </div>
-  );
-}
-
-function StatusPage() {
-  const healthQuery = useQuery({
-    queryKey: ["health"],
-    queryFn: fetchHealth,
-    retry: 1,
-  });
-
-  async function handleRefresh() {
-    const result = await healthQuery.refetch();
-    if (result.isSuccess) {
-      toast.success("Status layanan diperbarui.");
-    } else {
-      toast.error("Gagal menghubungi API Worker.");
+  useEffect(() => {
+    if (isUnauthenticated) {
+      void navigate({ to: "/login", replace: true });
     }
+  }, [isUnauthenticated, navigate]);
+
+  if (meQuery.isPending) {
+    return (
+      <div className="min-h-dvh bg-background px-6 py-10">
+        <div className="mx-auto max-w-5xl space-y-6">
+          <Skeleton className="h-10 w-64" />
+          <Skeleton className="h-44 w-full" />
+        </div>
+      </div>
+    );
   }
 
-  return (
-    <section className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Kesiapan Infrastruktur Aplikasi
-          </h1>
-          <p className="max-w-[65ch] text-sm leading-relaxed text-muted-foreground">
-            Pemeriksaan awal jalur API Hono RPC, binding Cloudflare R2, serta kelengkapan
-            konfigurasi Firebase dan sesi tanpa menampilkan nilai secret.
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => void handleRefresh()}
-          disabled={healthQuery.isFetching}
-        >
+  if (meQuery.isError) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-background px-5">
+        <div className="max-w-md space-y-4 rounded-2xl border border-border bg-surface p-6 text-center">
           <HugeiconsIcon
-            icon={RefreshIcon}
-            size={15}
+            icon={AlertCircleIcon}
+            size={28}
             strokeWidth={2}
             aria-hidden="true"
-            className={healthQuery.isFetching ? "animate-spin" : undefined}
+            className="mx-auto text-rose-700"
           />
-          Periksa ulang
-        </Button>
-      </div>
-
-      <div
-        role="status"
-        aria-live="polite"
-        className="rounded-xl border border-border bg-surface px-5 py-2"
-      >
-        {healthQuery.isPending && (
-          <p className="py-6 text-sm text-muted-foreground">
-            Memeriksa koneksi ke API Cloudflare Worker…
-          </p>
-        )}
-
-        {healthQuery.isError && (
-          <div className="space-y-2 py-5">
-            <p className="text-sm font-medium text-rose-900">API Worker belum dapat dihubungi.</p>
-            <p className="text-xs text-muted-foreground">
-              Pastikan server pengembangan berjalan melalui perintah{" "}
-              <code className="font-mono">pnpm dev</code>.
-            </p>
+          <div className="space-y-1">
+            <h1 className="text-lg font-semibold text-foreground">Gagal memeriksa sesi masuk</h1>
+            <p className="text-sm text-muted-foreground">{meQuery.error.message}</p>
           </div>
-        )}
-
-        {healthQuery.isSuccess && (
-          <dl className="m-0">
-            <StatusRow
-              label="API Hono RPC (Cloudflare Workers)"
-              ok={healthQuery.data.status === "ok"}
-              okText="Terhubung"
-              pendingText="Bermasalah"
-            />
-            <StatusRow
-              label="Binding Cloudflare R2 (STORAGE)"
-              ok={healthQuery.data.checks.r2Bound}
-              okText="Terikat"
-              pendingText="Belum terikat"
-            />
-            <StatusRow
-              label="Firebase Service Account JSON"
-              ok={healthQuery.data.checks.firebaseServiceAccountValid}
-              okText="Valid"
-              pendingText="Belum diisi"
-            />
-            <StatusRow
-              label="Firebase Project ID"
-              ok={healthQuery.data.checks.firebaseProjectConfigured}
-              okText="Terisi"
-              pendingText="Belum diisi"
-            />
-            <StatusRow
-              label="Firebase Web API Key (Login Username)"
-              ok={healthQuery.data.checks.firebaseWebAuthConfigured}
-              okText="Terisi"
-              pendingText="Belum diisi"
-            />
-            <StatusRow
-              label="Session Secret (Minimal 32 Karakter)"
-              ok={healthQuery.data.checks.sessionSecretConfigured}
-              okText="Siap"
-              pendingText="Belum diisi"
-            />
-            <StatusRow
-              label="Konfigurasi Browser Google Sign-In (VITE_FIREBASE_*)"
-              ok={isGoogleAuthConfigured}
-              okText="Siap"
-              pendingText="Belum diisi"
-            />
-          </dl>
-        )}
+          <Button onClick={() => void meQuery.refetch()}>Coba lagi</Button>
+        </div>
       </div>
-    </section>
-  );
+    );
+  }
+
+  if (!meQuery.data) {
+    return null;
+  }
+
+  const session = meQuery.data;
+  if (allowedRoles && !hasAnyRole(session.user.roles, allowedRoles)) {
+    return (
+      <AppShell session={session}>
+        <section className="max-w-lg space-y-4 rounded-xl border border-border bg-surface p-6">
+          <h1 className="text-xl font-semibold text-foreground">Akses tidak diizinkan</h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Peran akun Anda saat ini tidak memiliki izin untuk membuka halaman ini. Hubungi Admin
+            sekolah bila Anda memerlukan hak akses tambahan.
+          </p>
+          <Button variant="outline" size="sm" asChild>
+            <Link to="/">Kembali ke Beranda</Link>
+          </Button>
+        </section>
+      </AppShell>
+    );
+  }
+
+  return <AppShell session={session}>{children(session)}</AppShell>;
 }
 
 const rootRoute = createRootRoute({
-  component: RootLayout,
+  component: () => <Outlet />,
 });
 
-const indexRoute = createRoute({
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/login",
+  component: LoginPage,
+});
+
+const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  component: StatusPage,
+  component: () => <ProtectedLayout>{(session) => <HomePage session={session} />}</ProtectedLayout>,
 });
 
-const routeTree = rootRoute.addChildren([indexRoute]);
+const scanRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/scan",
+  component: () => (
+    <ProtectedLayout allowedRoles={["duty_teacher", "admin"]}>
+      {() => (
+        <PlaceholderPage
+          title="Pindai QR"
+          taskId="ABS-07"
+          summary="Pemindaian kartu QR NISN dengan webcam laptop atau kamera HP serta formulir catat manual ber-alasan bagi guru piket."
+          nextCriteria="Akan menerapkan barcode-detector (zxing-wasm), deteksi tepat jam batas = Hadir, penolakan hari libur otomatis (D-23), dan transaksi Firestore satu catatan per siswa per hari."
+        />
+      )}
+    </ProtectedLayout>
+  ),
+});
+
+const attendanceRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/attendance",
+  component: () => (
+    <ProtectedLayout allowedRoles={["homeroom_teacher", "tu", "headmaster", "admin"]}>
+      {() => (
+        <PlaceholderPage
+          title="Absensi Kelas"
+          taskId="ABS-08"
+          summary="Daftar catatan kehadiran harian dengan filter tanggal, kelas, status, dan formulir koreksi wali kelas."
+          nextCriteria="Akan menerapkan D-22 (Izin/Sakit/Alfa wajib alasan tanpa kunci otomatis dan audit lengkap) serta D-24 (cakupan riwayat wali kelas sesuai periode penugasan)."
+        />
+      )}
+    </ProtectedLayout>
+  ),
+});
+
+const studentsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/students",
+  component: () => (
+    <ProtectedLayout allowedRoles={["tu", "admin"]}>
+      {() => (
+        <PlaceholderPage
+          title="Data Siswa"
+          taskId="ABS-06"
+          summary="Pengelolaan data siswa, daftar kelas, impor XLSX dengan pratinjau diff duplikat NISN, dan pembuatan kartu QR."
+          nextCriteria="Akan menerapkan D-21 (XLSX + pratinjau perubahan NISN duplikat) serta indeks unik studentNisns secara transaksional."
+        />
+      )}
+    </ProtectedLayout>
+  ),
+});
+
+const reportsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/reports",
+  component: () => (
+    <ProtectedLayout allowedRoles={["headmaster", "tu", "homeroom_teacher", "admin"]}>
+      {() => (
+        <PlaceholderPage
+          title="Rekap & Ekspor"
+          taskId="ABS-09"
+          summary="Ringkasan kehadiran per tanggal/kelas serta ekspor XLSX, PDF laporan, dan flyer JPG harian tanpa nama atau NISN."
+          nextCriteria="Akan menerapkan D-10 dan D-11 dengan arsip keluaran otomatis ke bucket Cloudflare R2 (exports/)."
+        />
+      )}
+    </ProtectedLayout>
+  ),
+});
+
+const adminRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/admin",
+  component: () => (
+    <ProtectedLayout allowedRoles={["admin"]}>
+      {(session) => <AdminPage session={session} />}
+    </ProtectedLayout>
+  ),
+});
+
+const routeTree = rootRoute.addChildren([
+  loginRoute,
+  homeRoute,
+  scanRoute,
+  attendanceRoute,
+  studentsRoute,
+  reportsRoute,
+  adminRoute,
+]);
 
 export const router = createRouter({
   routeTree,

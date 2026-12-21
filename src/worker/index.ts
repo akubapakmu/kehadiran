@@ -1,8 +1,13 @@
 import { Hono } from "hono";
 import { R2_PREFIXES } from "../shared/domain.ts";
+import type { WorkerAppEnv } from "./lib/auth.ts";
 import { inspectWorkerEnv } from "./lib/env.ts";
+import { adminRoutes } from "./routes/admin.ts";
+import { assetsRoutes } from "./routes/assets.ts";
+import { authRoutes } from "./routes/auth.ts";
+import { meRoutes } from "./routes/me.ts";
 
-const app = new Hono<{ Bindings: Cloudflare.Env }>()
+const app = new Hono<WorkerAppEnv>()
   .basePath("/api")
   .get("/health", (context) => {
     const { checks } = inspectWorkerEnv(context.env);
@@ -15,6 +20,10 @@ const app = new Hono<{ Bindings: Cloudflare.Env }>()
       checks,
     });
   })
+  .route("/auth", authRoutes)
+  .route("/me", meRoutes)
+  .route("/admin", adminRoutes)
+  .route("/assets", assetsRoutes)
   .notFound((context) => {
     return context.json({ message: "Rute API tidak tersedia." }, 404);
   })

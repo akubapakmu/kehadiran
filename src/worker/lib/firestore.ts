@@ -1,0 +1,648 @@
+import { importPKCS8, SignJWT } from "jose";
+import type { FirebaseServiceAccount } from "../../shared/env.ts";
+
+const GOOGLE_TOKEN_URI_DEFAULT = "https://oauth2.googleapis.com/token";
+const GOOGLE_SCOPES = [
+  "https://www.googleapis.com/auth/datastore",
+  "https://www.googleapis.com/auth/identitytoolkit",
+].join(" ");
+const TOKEN_REFRESH_BUFFER_MS = 5 * 60_000;
+
+interface CachedToken {
+  accessToken: string;
+  expiresAtMs: number;
+}
+
+const tokenCache = new Map<string, CachedToken>();
+
+export function clearGoogleTokenCache(): void {
+  tokenCache.clear();
+}
+
+export class FirestoreError extends Error {
+  status: number;
+  code?: string;
+
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = "FirestoreError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export class FirestoreConflictError extends FirestoreError {
+  constructor(message = "Konflik transaksi atau dokumen sudah terdaftar.", code = "ABORTED") {
+    super(message, 409, code);
+    this.name = "FirestoreConflictError";
+  }
+}
+
+type FirestorePrimitive =
+  | { nullValue: null }
+  | { booleanValue: boolean }
+  | { integerValue: string }
+  | { doubleValue: number }
+  | { stringValue: string }
+  | { timestampValue: string }
+  | { arrayValue: { values?: FirestoreValue[] } }
+  | { mapValue: { fields?: Record<string, FirestoreValue> } };
+
+export type FirestoreValue = FirestorePrimitive;
+
+export interface FirestoreWrite {
+  update?: {
+    name: string;
+    fields: Record<string, FirestoreValue>;
+  };
+  delete?: string;
+  updateMask?: {
+    fieldPaths: string[];
+  };
+  currentDocument?: {
+    exists: boolean;
+  };
+}
+
+export interface FirestoreDocumentResult<T> {
+  exists: boolean;
+  data: T | null;
+  updateTime?: string;
+}
+
+export interface FirestoreQueryRow<T> {
+  id: string;
+  path: string;
+  data: T;
+}
+
+export interface FirestoreFilter {
+  fieldFilter?: {
+    field: { fieldPath: string };
+    op:
+      | "EQUAL"
+      | "NOT_EQUAL"
+      | "LESS_THAN"
+      | "LESS_THAN_OR_EQUAL"
+      | "GREATER_THAN"
+      | "GREATER_THAN_OR_EQUAL"
+      | "ARRAY_CONTAINS"
+      | "IN"
+      | "ARRAY_CONTAINS_ANY";
+    value: FirestoreValue;
+  };
+  compositeFilter?: {
+    op: "AND" | "OR";
+    filters: FirestoreFilter[];
+  };
+}
+
+export interface StructuredQuery {
+  from: Array<{ collectionId: string; allDescendants?: boolean }>;
+  where?: FirestoreFilter;
+  orderBy?: Array<{
+    field: { fieldPath: string };
+    direction?: "ASCENDING" | "DESCENDING";
+  }>;
+  limit?: number;
+}
+
+export function encodeFirestoreValue(value: unknown): FirestoreValue {
+  if (value === null || value === undefined) {
+    return { nullValue: null };
+  }
+
+  if (typeof value === "boolean") {
+    return { booleanValue: value };
+  }
+
+  if (typeof value === "number") {
+    if (Number.isInteger(value) && Number.isSafeInteger(value)) {
+      return { integerValue: String(value) };
+    }
+    return { doubleValue: value };
+  }
+
+  if (typeof value === "string") {
+    return { stringValue: value };
+  }
+
+  if (Array.isArray(value)) {
+    if (value.length === 0) {
+      return { arrayValue: {} };
+    }
+    return { arrayValue: { values: value.map((item) => encodeFirestoreValue(item)) } };
+  }
+
+  if (typeof value === "object") {
+    const fields = encodeFirestoreFields(value as Record<string, unknown>);
+    return { mapValue: { fields } };
+  }
+
+  throw new Error(`Tipe nilai Firestore tidak didukung: ${typeof value}`);
+}
+
+export function encodeFirestoreFields(
+  input: Record<string, unknown>,
+): Record<string, FirestoreValue> {
+  const fields: Record<string, FirestoreValue> = {};
+  for (const [key, value] of Object.entries(input)) {
+    if (value !== undefined) {
+      fields[key] = encodeFirestoreValue(value);
+    }
+  }
+  return fields;
+}
+
+export function decodeFirestoreValue(value: FirestoreValue): unknown {
+  if ("nullValue" in value) {
+    return null;
+  }
+  if ("booleanValue" in value) {
+    return value.booleanValue;
+  }
+  if ("integerValue" in value) {
+    return Number(value.integerValue);
+  }
+  if ("doubleValue" in value) {
+    return value.doubleValue;
+  }
+  if ("stringValue" in value) {
+    return value.stringValue;
+  }
+  if ("timestampValue" in value) {
+    return value.timestampValue;
+  }
+  if ("arrayValue" in value) {
+    return (value.arrayValue.values ?? []).map((item) => decodeFirestoreValue(item));
+  }
+  if ("mapValue" in value) {
+    return decodeFirestoreFields(value.mapValue.fields);
+  }
+  return null;
+}
+
+export function decodeFirestoreFields(
+  fields?: Record<string, FirestoreValue>,
+): Record<string, unknown> {
+  if (!fields) {
+    return {};
+  }
+  const output: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(fields)) {
+    output[key] = decodeFirestoreValue(value);
+  }
+  return output;
+}
+
+function normalizePemKey(rawKey: string): string {
+  return rawKey.replace(/\\n/g, "\n").trim();
+}
+
+/**
+ * Membuat dan menyimpan sementara (cache) OAuth2 access token Google dari Service Account
+ * menggunakan Web Crypto RS256 lewat `jose` tanpa polyfill Node.
+ */
+export async function getGoogleAccessToken(
+  serviceAccount: FirebaseServiceAccount,
+  fetchFn: typeof fetch = fetch,
+): Promise<string> {
+  const tokenUri = serviceAccount.token_uri || GOOGLE_TOKEN_URI_DEFAULT;
+  const cacheKey = `${serviceAccount.client_email}|${tokenUri}`;
+  const nowMs = Date.now();
+  const cached = tokenCache.get(cacheKey);
+  if (cached && nowMs < cached.expiresAtMs - TOKEN_REFRESH_BUFFER_MS) {
+    return cached.accessToken;
+  }
+
+  const privateKey = await importPKCS8(normalizePemKey(serviceAccount.private_key), "RS256");
+  const nowSec = Math.floor(nowMs / 1000);
+
+  const header: { alg: "RS256"; typ: "JWT"; kid?: string } = { alg: "RS256", typ: "JWT" };
+  if (serviceAccount.private_key_id) {
+    header.kid = serviceAccount.private_key_id;
+  }
+
+  const assertion = await new SignJWT({ scope: GOOGLE_SCOPES })
+    .setProtectedHeader(header)
+    .setIssuer(serviceAccount.client_email)
+    .setSubject(serviceAccount.client_email)
+    .setAudience(tokenUri)
+    .setIssuedAt(nowSec)
+    .setExpirationTime(nowSec + 3600)
+    .sign(privateKey);
+
+  const body = new URLSearchParams({
+    grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+    assertion,
+  });
+
+  const response = await fetchFn(tokenUri, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: body.toString(),
+  });
+
+  if (!response.ok) {
+    throw new FirestoreError(
+      "Gagal memperoleh token akses layanan Google dari Service Account.",
+      response.status,
+    );
+  }
+
+  const data = (await response.json()) as { access_token?: string; expires_in?: number };
+  if (!data.access_token) {
+    throw new FirestoreError("Respons token OAuth2 Google tidak menyertakan access_token.", 502);
+  }
+
+  const expiresInMs = Math.max(60, data.expires_in ?? 3600) * 1000;
+  tokenCache.set(cacheKey, {
+    accessToken: data.access_token,
+    expiresAtMs: nowMs + expiresInMs,
+  });
+
+  return data.access_token;
+}
+
+interface FirestoreRawError {
+  error?: {
+    code?: number;
+    status?: string;
+    message?: string;
+  };
+}
+
+function isConflictStatus(httpStatus: number, grpcStatus?: string): boolean {
+  return (
+    httpStatus === 409 ||
+    grpcStatus === "ALREADY_EXISTS" ||
+    grpcStatus === "ABORTED" ||
+    grpcStatus === "FAILED_PRECONDITION"
+  );
+}
+
+async function parseFirestoreError(response: Response): Promise<FirestoreError> {
+  let grpcStatus: string | undefined;
+  let detailMessage = `Permintaan Firestore gagal (HTTP ${response.status}).`;
+
+  try {
+    const parsed = (await response.json()) as FirestoreRawError;
+    grpcStatus = parsed.error?.status;
+    if (parsed.error?.message) {
+      detailMessage = parsed.error.message;
+    }
+  } catch {
+    // Abaikan jika body error bukan JSON
+  }
+
+  if (isConflictStatus(response.status, grpcStatus)) {
+    return new FirestoreConflictError(detailMessage, grpcStatus ?? "CONFLICT");
+  }
+
+  return new FirestoreError(detailMessage, response.status, grpcStatus);
+}
+
+function normalizeDocPath(path: string): string {
+  return path.replace(/^\/+|\/+$/g, "");
+}
+
+function normalizeEmulatorHost(host: string): string {
+  if (host.startsWith("http://") || host.startsWith("https://")) {
+    return host.replace(/\/+$/, "");
+  }
+  return `http://${host.replace(/\/+$/, "")}`;
+}
+
+export interface FirestoreClientOptions {
+  projectId: string;
+  serviceAccount?: FirebaseServiceAccount;
+  emulatorHost?: string;
+  fetchFn?: typeof fetch;
+}
+
+export interface FirestoreTransactionContext {
+  get: <T>(path: string) => Promise<FirestoreDocumentResult<T>>;
+  create: (path: string, data: Record<string, unknown>) => void;
+  set: (
+    path: string,
+    data: Record<string, unknown>,
+    opts?: { currentDocumentExists?: boolean },
+  ) => void;
+  update: (path: string, partialData: Record<string, unknown>) => void;
+  delete: (path: string) => void;
+}
+
+export interface FirestoreClient {
+  getAccessToken: () => Promise<string>;
+  getDocument: <T>(
+    path: string,
+    opts?: { transaction?: string },
+  ) => Promise<FirestoreDocumentResult<T>>;
+  setDocument: (
+    path: string,
+    data: Record<string, unknown>,
+    opts?: { currentDocumentExists?: boolean },
+  ) => Promise<void>;
+  patchDocument: (
+    path: string,
+    partialData: Record<string, unknown>,
+    opts?: { currentDocumentExists?: boolean },
+  ) => Promise<void>;
+  deleteDocument: (path: string) => Promise<void>;
+  runQuery: <T>(
+    structuredQuery: StructuredQuery,
+    parentPath?: string,
+  ) => Promise<FirestoreQueryRow<T>[]>;
+  beginTransaction: () => Promise<string>;
+  commitTransaction: (transaction: string, writes: FirestoreWrite[]) => Promise<void>;
+  runTransaction: <T>(fn: (tx: FirestoreTransactionContext) => Promise<T>) => Promise<T>;
+}
+
+interface RawFirestoreDocument {
+  name: string;
+  fields?: Record<string, FirestoreValue>;
+  updateTime?: string;
+}
+
+export function createFirestoreClient(options: FirestoreClientOptions): FirestoreClient {
+  const fetchFn = options.fetchFn ?? fetch;
+  const baseUrl = options.emulatorHost
+    ? `${normalizeEmulatorHost(options.emulatorHost)}/v1`
+    : "https://firestore.googleapis.com/v1";
+  const databaseRoot = `projects/${options.projectId}/databases/(default)/documents`;
+
+  const docName = (path: string) => `${databaseRoot}/${normalizeDocPath(path)}`;
+
+  const getAccessToken = async (): Promise<string> => {
+    if (options.emulatorHost) {
+      return "owner";
+    }
+    if (!options.serviceAccount) {
+      throw new FirestoreError("Kredensial Firebase Service Account belum tersedia.", 500);
+    }
+    return getGoogleAccessToken(options.serviceAccount, fetchFn);
+  };
+
+  const authHeaders = async (): Promise<Record<string, string>> => {
+    const token = await getAccessToken();
+    return {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    };
+  };
+
+  const getDocument = async <T>(
+    path: string,
+    opts?: { transaction?: string },
+  ): Promise<FirestoreDocumentResult<T>> => {
+    const url = new URL(`${baseUrl}/${docName(path)}`);
+    if (opts?.transaction) {
+      url.searchParams.set("transaction", opts.transaction);
+    }
+
+    const response = await fetchFn(url.toString(), {
+      method: "GET",
+      headers: await authHeaders(),
+    });
+
+    if (response.status === 404) {
+      return { exists: false, data: null };
+    }
+
+    if (!response.ok) {
+      throw await parseFirestoreError(response);
+    }
+
+    const raw = (await response.json()) as RawFirestoreDocument;
+    return {
+      exists: true,
+      data: decodeFirestoreFields(raw.fields) as T,
+      updateTime: raw.updateTime,
+    };
+  };
+
+  const setDocument = async (
+    path: string,
+    data: Record<string, unknown>,
+    opts?: { currentDocumentExists?: boolean },
+  ): Promise<void> => {
+    const url = new URL(`${baseUrl}/${docName(path)}`);
+    if (opts?.currentDocumentExists !== undefined) {
+      url.searchParams.set("currentDocument.exists", String(opts.currentDocumentExists));
+    }
+
+    const response = await fetchFn(url.toString(), {
+      method: "PATCH",
+      headers: await authHeaders(),
+      body: JSON.stringify({ fields: encodeFirestoreFields(data) }),
+    });
+
+    if (!response.ok) {
+      throw await parseFirestoreError(response);
+    }
+  };
+
+  const patchDocument = async (
+    path: string,
+    partialData: Record<string, unknown>,
+    opts?: { currentDocumentExists?: boolean },
+  ): Promise<void> => {
+    const url = new URL(`${baseUrl}/${docName(path)}`);
+    const entries = Object.entries(partialData).filter(([, value]) => value !== undefined);
+    for (const [key] of entries) {
+      url.searchParams.append("updateMask.fieldPaths", key);
+    }
+    if (opts?.currentDocumentExists !== undefined) {
+      url.searchParams.set("currentDocument.exists", String(opts.currentDocumentExists));
+    }
+
+    const response = await fetchFn(url.toString(), {
+      method: "PATCH",
+      headers: await authHeaders(),
+      body: JSON.stringify({
+        fields: encodeFirestoreFields(Object.fromEntries(entries)),
+      }),
+    });
+
+    if (!response.ok) {
+      throw await parseFirestoreError(response);
+    }
+  };
+
+  const deleteDocument = async (path: string): Promise<void> => {
+    const response = await fetchFn(`${baseUrl}/${docName(path)}`, {
+      method: "DELETE",
+      headers: await authHeaders(),
+    });
+
+    if (response.status === 404) {
+      return;
+    }
+
+    if (!response.ok) {
+      throw await parseFirestoreError(response);
+    }
+  };
+
+  const runQuery = async <T>(
+    structuredQuery: StructuredQuery,
+    parentPath?: string,
+  ): Promise<FirestoreQueryRow<T>[]> => {
+    const targetRoot = parentPath ? docName(parentPath) : databaseRoot;
+    const response = await fetchFn(`${baseUrl}/${targetRoot}:runQuery`, {
+      method: "POST",
+      headers: await authHeaders(),
+      body: JSON.stringify({ structuredQuery }),
+    });
+
+    if (!response.ok) {
+      throw await parseFirestoreError(response);
+    }
+
+    const payload = (await response.json()) as Array<{
+      document?: RawFirestoreDocument;
+      readTime?: string;
+    }>;
+
+    const rows: FirestoreQueryRow<T>[] = [];
+    for (const item of payload) {
+      if (!item.document) {
+        continue;
+      }
+      const prefix = `${databaseRoot}/`;
+      const relPath = item.document.name.startsWith(prefix)
+        ? item.document.name.slice(prefix.length)
+        : item.document.name;
+      const segments = relPath.split("/");
+      const id = segments[segments.length - 1] ?? relPath;
+      rows.push({
+        id,
+        path: relPath,
+        data: decodeFirestoreFields(item.document.fields) as T,
+      });
+    }
+
+    return rows;
+  };
+
+  const beginTransaction = async (): Promise<string> => {
+    const response = await fetchFn(`${baseUrl}/${databaseRoot}:beginTransaction`, {
+      method: "POST",
+      headers: await authHeaders(),
+      body: JSON.stringify({ options: { readWrite: {} } }),
+    });
+
+    if (!response.ok) {
+      throw await parseFirestoreError(response);
+    }
+
+    const payload = (await response.json()) as { transaction?: string };
+    if (!payload.transaction) {
+      throw new FirestoreError("Respons beginTransaction tidak memuat ID transaksi.", 502);
+    }
+    return payload.transaction;
+  };
+
+  const commitTransaction = async (
+    transaction: string,
+    writes: FirestoreWrite[],
+  ): Promise<void> => {
+    const response = await fetchFn(`${baseUrl}/${databaseRoot}:commit`, {
+      method: "POST",
+      headers: await authHeaders(),
+      body: JSON.stringify({ transaction, writes }),
+    });
+
+    if (!response.ok) {
+      throw await parseFirestoreError(response);
+    }
+  };
+
+  const rollbackTransaction = async (transaction: string): Promise<void> => {
+    try {
+      await fetchFn(`${baseUrl}/${databaseRoot}:rollback`, {
+        method: "POST",
+        headers: await authHeaders(),
+        body: JSON.stringify({ transaction }),
+      });
+    } catch {
+      // Abaikan kegagalan rollback best-effort
+    }
+  };
+
+  const runTransaction = async <T>(
+    fn: (tx: FirestoreTransactionContext) => Promise<T>,
+  ): Promise<T> => {
+    const transaction = await beginTransaction();
+    const writes: FirestoreWrite[] = [];
+
+    const tx: FirestoreTransactionContext = {
+      get: <D>(path: string) => getDocument<D>(path, { transaction }),
+      create: (path: string, data: Record<string, unknown>) => {
+        writes.push({
+          update: {
+            name: docName(path),
+            fields: encodeFirestoreFields(data),
+          },
+          currentDocument: { exists: false },
+        });
+      },
+      set: (
+        path: string,
+        data: Record<string, unknown>,
+        opts?: { currentDocumentExists?: boolean },
+      ) => {
+        const write: FirestoreWrite = {
+          update: {
+            name: docName(path),
+            fields: encodeFirestoreFields(data),
+          },
+        };
+        if (opts?.currentDocumentExists !== undefined) {
+          write.currentDocument = { exists: opts.currentDocumentExists };
+        }
+        writes.push(write);
+      },
+      update: (path: string, partialData: Record<string, unknown>) => {
+        const entries = Object.entries(partialData).filter(([, value]) => value !== undefined);
+        if (entries.length === 0) {
+          return;
+        }
+        writes.push({
+          update: {
+            name: docName(path),
+            fields: encodeFirestoreFields(Object.fromEntries(entries)),
+          },
+          updateMask: {
+            fieldPaths: entries.map(([key]) => key),
+          },
+          currentDocument: { exists: true },
+        });
+      },
+      delete: (path: string) => {
+        writes.push({ delete: docName(path) });
+      },
+    };
+
+    try {
+      const result = await fn(tx);
+      await commitTransaction(transaction, writes);
+      return result;
+    } catch (error) {
+      await rollbackTransaction(transaction);
+      throw error;
+    }
+  };
+
+  return {
+    getAccessToken,
+    getDocument,
+    setDocument,
+    patchDocument,
+    deleteDocument,
+    runQuery,
+    beginTransaction,
+    commitTransaction,
+    runTransaction,
+  };
+}

@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// ===============================================================
+// PRIMA Absensi — SMP 1 Dawe Kudus
+// Arsitektur Akses Data / Data Access Architecture
+// ===============================================================
+// Seluruh akses baca/tulis ke Cloud Firestore dilakukan secara
+// eksklusif oleh backend Cloudflare Worker melalui Firestore REST
+// API menggunakan kredensial Google Service Account (IAM).
+//
+// Cloudflare Worker is the sole data gateway. Because requests
+// authenticated with a Google Service Account bypass Firestore
+// Security Rules, direct access from browser/client SDKs and
+// Firebase Auth user tokens is completely denied across the
+// entire database (default deny).
+//
+// Assumed server-managed collections (from docs/absensi/rancangan.md):
+//   - settings/school
+//   - schoolDays/{date}
+//   - staff/{uid}
+//   - staffUsernames/{username}
+//   - classes/{id}
+//   - classAssignments/{id}
+//   - students/{id}
+//   - studentNisns/{nisn}
+//   - attendanceDays/{date}/entries/{studentId}
+//   - attendanceDays/{date}/entries/{studentId}/changes/{id}
+//
+// Jika akses klien langsung ditambahkan di masa depan, ganti aturan
+// ini dengan aturan least-privilege beserta validator domain pada
+// operasi create dan update, lalu uji dengan Firebase Emulator.
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Tutup seluruh akses langsung klien (read: get/list, write: create/update/delete).
+    // Service Account backend access from the Worker is unaffected (governed by IAM).
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
