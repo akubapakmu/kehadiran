@@ -22,6 +22,12 @@ export default defineConfig(() => ({
       FIREBASE_PROJECT_ID: bindings.secret(),
       FIREBASE_WEB_API_KEY: bindings.secret(),
       SESSION_SECRET: bindings.secret(),
+      ...(process.env.FIRESTORE_EMULATOR_HOST
+        ? { FIRESTORE_EMULATOR_HOST: bindings.text(process.env.FIRESTORE_EMULATOR_HOST) }
+        : {}),
+      ...(process.env.FIREBASE_AUTH_EMULATOR_HOST
+        ? { FIREBASE_AUTH_EMULATOR_HOST: bindings.text(process.env.FIREBASE_AUTH_EMULATOR_HOST) }
+        : {}),
     },
   },
 }));

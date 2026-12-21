@@ -61,3 +61,26 @@ Percobaan terakhir ke Google OAuth dan Firestore mendapat 403 dari proxy. Permin
   - `pnpm test`: 2 file, 11/11 tes lulus (`src/shared/__tests__/domain.test.ts` & `src/worker/__tests__/health.test.ts`).
   - `pnpm build`: bundle Worker (`204.26 kB`) dan aset React (`486.58 kB` JS, `20.57 kB` CSS) terbangun tanpa galat.
   - `SESSION_SECRET="..." pnpm secrets:sync -- --dry-run`: payload bulk-edit valid tanpa menampilkan nilai secret.
+
+## Implementasi ABS-05 + Pondasi Auth, RBAC, R2 Aset Sekolah & Administrasi
+
+- Mencatat keputusan wawancara teknis awal **D-27 s.d. D-29** di [Keputusan](DECISIONS.md) (bootstrap Admin pertama sekali pakai, route R2 aset sekolah, dan sinkronisasi awal kelas wali pada form staf `/admin`).
+- Menambahkan `firebase@13.5.1` (dengan `allowBuilds` eksplisit `@firebase/util: false`, `protobufjs: false` di `pnpm-workspace.yaml`), font self-hosted `Plus Jakarta Sans` variable WOFF2 (`public/fonts/`), favicon SVG inline (`index.html`), dan `firestore.rules` default-deny (`allow read, write: if false;`).
+- **Kontrak bersama (`src/shared/`):** memperluas `domain.ts` (label peran, hari kerja, normalisasi, dan fungsi D-23 `evaluateArrivalStatus` & `isEffectiveSchoolDay`) serta menambah `schemas.ts` (skema Zod v4 tanpa `.default()`).
+- **Backend Worker (`src/worker/`):**
+  - `lib/firestore.ts`: OAuth2 Service Account token via `jose` Web Crypto RS256 (cache memori), codec tipe Firestore REST, `getDocument`, `setDocument`, `patchDocument`, `deleteDocument`, `runQuery`, dan transaksi atomik (`beginTransaction`, `commitTransaction`, `runTransaction`, `FirestoreConflictError`).
+  - `lib/firebase-auth.ts`: Identity Toolkit REST (verifikasi sandi & upsert akun) serta verifikasi Firebase ID Token memakai JWKS Google via `jose`.
+  - `lib/session.ts`, `lib/rate-limit.ts`, `lib/auth.ts`, `lib/school-data.ts`: cookie sesi terenkripsi `A256GCM` (`prima_session`, `prima_csrf`, `HttpOnly`, `Secure` di HTTPS, `SameSite=Lax`), proteksi CSRF + same-origin, pembatasan laju login gagal, middleware `requireAuth` & multi-role `requireRole`, serta helper `@date-fns/tz`.
+  - Rute ter-chain pada `AppType` (`src/worker/index.ts`): `routes/auth.ts` (`GET /setup-status`, `POST /setup`, `POST /username`, `POST /google`, `POST /logout`), `routes/me.ts` (`GET /api/me`), `routes/admin.ts` (`GET/PUT /settings`, `GET/POST/DELETE /holidays`, `GET/POST/PATCH /staff`, `PUT /assets/school/:filename`), dan `routes/assets.ts` (`GET /api/assets/school/:filename`).
+- **Frontend React (`src/web/`):**
+  - Klien Hono RPC (`lib/api.ts` dengan `credentials: "include"` + header `x-csrf-token`), helper sesi (`lib/auth.ts`), dan loader lazy Firebase Auth Web SDK (`lib/firebase-auth.ts`).
+  - Komponen UI (`input`, `label`, `checkbox`, `tabs`, `dialog`, `skeleton`, `brand-mark`), `AppShell` adaptif (sidebar desktop + drawer mobile Radix), layar `/login` (form username/sandi + toggle visibilitas sandi + tombol Google + setup Admin pertama), halaman Beranda (`/`), route guard per peran, dan `/admin` (tab **Pengaturan Sekolah** + kalender libur + unggah logo R2, serta tab **Akun Staf** dengan **TanStack Table v9**, filter/cari, pengurutan `aria-sort`, dan dialog tambah/ubah staf multi-peran).
+- **Verifikasi aktual:**
+  - `pnpm lint`: 65 berkas diperiksa, 0 galat, 0 peringatan (dijalankan ulang setelah perbaikan akhir dan pembaruan dokumen).
+  - `pnpm typecheck`: lulus tanpa galat.
+  - `pnpm test`: 4 file, 25/25 tes lulus (`domain.test.ts`, `health.test.ts`, `firestore.test.ts`, `auth-and-admin.test.ts`).
+  - `pnpm build`: Worker bundle `441.08 kB` (`101.32 kB` gzip) dan aset React `716.22 kB` JS utama (`219.32 kB` gzip) + chunk lazy Firebase + `36.47 kB` CSS (`7.47 kB` gzip).
+  - `impeccable detect --json --changed`: 0 galat struktural (hanya 2 peringatan `overused-font` untuk font inkumben `Plus Jakarta Sans`).
+  - **Verifikasi browser (desktop `1280x800` & mobile `390x844`) dengan mock lokal & data staf contoh (`Rina Kusuma, S.Pd.`, `Budi Santoso, S.Pd.`, `Siti Rahmawati`, `Drs. Hendra Wijaya`):** layar `/login`, login `admin.rina` (`POST /api/auth/username` -> `200`), App Shell `/`, navigasi mobile drawer, tab **Pengaturan Sekolah** (daftar hari libur & konfigurasi), dan perbaikan UI (lebar filter `<select>` `"Semua status"` mobile, `aria-label` tombol tampilkan sandi, tanda baca toast, dan favicon SVG inline) terkonfirmasi rapi. Pada sesi webview browser sandbox, beberapa panggilan `fetch` lanjutan (`/api/admin/holidays`, `/api/admin/staff`, `/api/auth/logout`) dicegat `403` oleh proxy sandbox sebelum mencapai Worker (terkonfirmasi dari log Worker yang hanya mencatat `GET /api/me`, `GET /api/admin/settings`, dan `GET /api/admin/holidays` berstatus `200`).
+  - Catatan lingkungan: `firebase@13.5.1` memunculkan peringatan engine non-blocking (`wanted node >=24.12.0`, runtime lokal `22.23.5`).
+  - Uji asap langsung ke proyek Firebase live belum dijalankan di sandbox ini dan siap dieksekusi saat `.dev.vars` lokal diisi atau setelah push ke `main` disetujui pengguna.
