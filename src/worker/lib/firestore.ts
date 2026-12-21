@@ -5,6 +5,7 @@ const GOOGLE_TOKEN_URI_DEFAULT = "https://oauth2.googleapis.com/token";
 const GOOGLE_SCOPES = [
   "https://www.googleapis.com/auth/datastore",
   "https://www.googleapis.com/auth/identitytoolkit",
+  "https://www.googleapis.com/auth/cloud-platform",
 ].join(" ");
 const TOKEN_REFRESH_BUFFER_MS = 5 * 60_000;
 
@@ -14,9 +15,11 @@ interface CachedToken {
 }
 
 const tokenCache = new Map<string, CachedToken>();
+const discoveredDatabaseIds = new Map<string, string>();
 
 export function clearGoogleTokenCache(): void {
   tokenCache.clear();
+  discoveredDatabaseIds.clear();
 }
 
 export class FirestoreError extends Error {
@@ -313,28 +316,46 @@ function isConflictStatus(httpStatus: number, grpcStatus?: string): boolean {
   );
 }
 
-async function parseFirestoreError(response: Response): Promise<FirestoreError> {
+function isMissingDatabase404(httpStatus: number, message: string): boolean {
+  return httpStatus === 404 && /database\b.*does not exist|not found.*database/i.test(message);
+}
+
+async function readRawFirestoreError(response: Response): Promise<{
+  grpcStatus?: string;
+  rawMessage: string;
+}> {
   let grpcStatus: string | undefined;
-  let detailMessage = `Permintaan Firestore gagal (HTTP ${response.status}).`;
+  let rawMessage = "";
 
   try {
-    const parsed = (await response.json()) as FirestoreRawError;
-    grpcStatus = parsed.error?.status;
-    if (parsed.error?.message) {
-      detailMessage = parsed.error.message;
+    const parsed = (await response.json()) as FirestoreRawError | FirestoreRawError[];
+    const errObj = Array.isArray(parsed) ? parsed[0]?.error : parsed?.error;
+    grpcStatus = errObj?.status;
+    if (errObj?.message) {
+      rawMessage = errObj.message;
     }
   } catch {
     // Abaikan jika body error bukan JSON
   }
 
-  if (isConflictStatus(response.status, grpcStatus)) {
+  return { grpcStatus, rawMessage };
+}
+
+function buildFirestoreErrorFromRaw(
+  httpStatus: number,
+  grpcStatus: string | undefined,
+  rawMessage: string,
+): FirestoreError {
+  const detailMessage = rawMessage || `Permintaan Firestore gagal (HTTP ${httpStatus}).`;
+
+  if (isConflictStatus(httpStatus, grpcStatus)) {
     return new FirestoreConflictError(detailMessage, grpcStatus ?? "CONFLICT");
   }
 
   if (grpcStatus === "PERMISSION_DENIED") {
     return new FirestoreError(
       "Akses Firestore ditolak (PERMISSION_DENIED). Pastikan Cloud Firestore API aktif dan Service Account memiliki peran Cloud Datastore User.",
-      response.status,
+      httpStatus,
       grpcStatus,
     );
   }
@@ -342,20 +363,29 @@ async function parseFirestoreError(response: Response): Promise<FirestoreError> 
   if (grpcStatus === "UNAUTHENTICATED") {
     return new FirestoreError(
       "Autentikasi ke Firestore gagal (UNAUTHENTICATED). Periksa kredensial Service Account pada Worker.",
-      response.status,
+      httpStatus,
       grpcStatus,
+    );
+  }
+
+  if (isMissingDatabase404(httpStatus, rawMessage)) {
+    return new FirestoreError(
+      "Database Firestore tidak ditemukan pada proyek Service Account. Pastikan Firestore sudah dibuat dan Service Account berasal dari proyek Firebase yang sama.",
+      httpStatus,
+      "DATABASE_NOT_FOUND",
     );
   }
 
   if (grpcStatus === "NOT_FOUND") {
-    return new FirestoreError(
-      "Database Firestore (default) tidak ditemukan pada proyek Firebase. Pastikan Firestore Standard sudah dibuat di Firebase Console.",
-      response.status,
-      grpcStatus,
-    );
+    return new FirestoreError(detailMessage, httpStatus, grpcStatus);
   }
 
-  return new FirestoreError(detailMessage, response.status, grpcStatus);
+  return new FirestoreError(detailMessage, httpStatus, grpcStatus);
+}
+
+async function parseFirestoreError(response: Response): Promise<FirestoreError> {
+  const { grpcStatus, rawMessage } = await readRawFirestoreError(response);
+  return buildFirestoreErrorFromRaw(response.status, grpcStatus, rawMessage);
 }
 
 function normalizeDocPath(path: string): string {
@@ -371,6 +401,7 @@ function normalizeEmulatorHost(host: string): string {
 
 export interface FirestoreClientOptions {
   projectId: string;
+  databaseId?: string;
   serviceAccount?: FirebaseServiceAccount;
   emulatorHost?: string;
   fetchFn?: typeof fetch;
@@ -425,9 +456,17 @@ export function createFirestoreClient(options: FirestoreClientOptions): Firestor
   const baseUrl = options.emulatorHost
     ? `${normalizeEmulatorHost(options.emulatorHost)}/v1`
     : "https://firestore.googleapis.com/v1";
-  const databaseRoot = `projects/${options.projectId}/databases/(default)/documents`;
 
-  const docName = (path: string) => `${databaseRoot}/${normalizeDocPath(path)}`;
+  let currentDatabaseId =
+    options.databaseId || discoveredDatabaseIds.get(options.projectId) || "(default)";
+
+  const getDatabaseRoot = () => {
+    const encodedDb =
+      currentDatabaseId === "(default)" ? "(default)" : encodeURIComponent(currentDatabaseId);
+    return `projects/${options.projectId}/databases/${encodedDb}/documents`;
+  };
+
+  const docName = (path: string) => `${getDatabaseRoot()}/${normalizeDocPath(path)}`;
 
   const getAccessToken = async (): Promise<string> => {
     if (options.emulatorHost) {
@@ -447,21 +486,86 @@ export function createFirestoreClient(options: FirestoreClientOptions): Firestor
     };
   };
 
+  const discoverProjectDatabaseId = async (): Promise<string | null> => {
+    if (options.emulatorHost || options.databaseId) {
+      return null;
+    }
+
+    try {
+      const response = await fetchFn(`${baseUrl}/projects/${options.projectId}/databases`, {
+        method: "GET",
+        headers: await authHeaders(),
+      });
+      if (!response.ok) {
+        return null;
+      }
+
+      const payload = (await response.json()) as {
+        databases?: Array<{ name?: string; type?: string }>;
+      };
+      const ids = (payload.databases ?? [])
+        .map((db) => db.name?.split("/databases/")[1]?.trim() ?? "")
+        .filter(Boolean);
+
+      if (ids.length === 0) {
+        return null;
+      }
+
+      const selected = ids.includes("(default)") ? "(default)" : (ids[0] ?? null);
+      if (!selected) {
+        return null;
+      }
+
+      discoveredDatabaseIds.set(options.projectId, selected);
+      currentDatabaseId = selected;
+      return selected;
+    } catch {
+      return null;
+    }
+  };
+
+  const executeWithDbDiscovery = async (
+    requestFactory: () => Promise<Response>,
+  ): Promise<Response> => {
+    const response = await requestFactory();
+    if (response.ok || currentDatabaseId !== "(default)" || options.databaseId) {
+      return response;
+    }
+
+    if (response.status === 404) {
+      const cloned = response.clone();
+      const { rawMessage } = await readRawFirestoreError(cloned);
+      if (isMissingDatabase404(response.status, rawMessage)) {
+        const discovered = await discoverProjectDatabaseId();
+        if (discovered && discovered !== "(default)") {
+          return requestFactory();
+        }
+      }
+    }
+
+    return response;
+  };
+
   const getDocument = async <T>(
     path: string,
     opts?: { transaction?: string },
   ): Promise<FirestoreDocumentResult<T>> => {
-    const url = new URL(`${baseUrl}/${docName(path)}`);
-    if (opts?.transaction) {
-      url.searchParams.set("transaction", opts.transaction);
-    }
-
-    const response = await fetchFn(url.toString(), {
-      method: "GET",
-      headers: await authHeaders(),
+    const response = await executeWithDbDiscovery(async () => {
+      const url = new URL(`${baseUrl}/${docName(path)}`);
+      if (opts?.transaction) {
+        url.searchParams.set("transaction", opts.transaction);
+      }
+      return fetchFn(url.toString(), {
+        method: "GET",
+        headers: await authHeaders(),
+      });
     });
 
     if (response.status === 404) {
+      const { grpcStatus, rawMessage } = await readRawFirestoreError(response);
+      if (isMissingDatabase404(response.status, rawMessage)) {
+        throw buildFirestoreErrorFromRaw(response.status, grpcStatus, rawMessage);
+      }
       return { exists: false, data: null };
     }
 
@@ -482,15 +586,16 @@ export function createFirestoreClient(options: FirestoreClientOptions): Firestor
     data: Record<string, unknown>,
     opts?: { currentDocumentExists?: boolean },
   ): Promise<void> => {
-    const url = new URL(`${baseUrl}/${docName(path)}`);
-    if (opts?.currentDocumentExists !== undefined) {
-      url.searchParams.set("currentDocument.exists", String(opts.currentDocumentExists));
-    }
-
-    const response = await fetchFn(url.toString(), {
-      method: "PATCH",
-      headers: await authHeaders(),
-      body: JSON.stringify({ fields: encodeFirestoreFields(data) }),
+    const response = await executeWithDbDiscovery(async () => {
+      const url = new URL(`${baseUrl}/${docName(path)}`);
+      if (opts?.currentDocumentExists !== undefined) {
+        url.searchParams.set("currentDocument.exists", String(opts.currentDocumentExists));
+      }
+      return fetchFn(url.toString(), {
+        method: "PATCH",
+        headers: await authHeaders(),
+        body: JSON.stringify({ fields: encodeFirestoreFields(data) }),
+      });
     });
 
     if (!response.ok) {
@@ -503,21 +608,22 @@ export function createFirestoreClient(options: FirestoreClientOptions): Firestor
     partialData: Record<string, unknown>,
     opts?: { currentDocumentExists?: boolean },
   ): Promise<void> => {
-    const url = new URL(`${baseUrl}/${docName(path)}`);
     const entries = Object.entries(partialData).filter(([, value]) => value !== undefined);
-    for (const [key] of entries) {
-      url.searchParams.append("updateMask.fieldPaths", key);
-    }
-    if (opts?.currentDocumentExists !== undefined) {
-      url.searchParams.set("currentDocument.exists", String(opts.currentDocumentExists));
-    }
-
-    const response = await fetchFn(url.toString(), {
-      method: "PATCH",
-      headers: await authHeaders(),
-      body: JSON.stringify({
-        fields: encodeFirestoreFields(Object.fromEntries(entries)),
-      }),
+    const response = await executeWithDbDiscovery(async () => {
+      const url = new URL(`${baseUrl}/${docName(path)}`);
+      for (const [key] of entries) {
+        url.searchParams.append("updateMask.fieldPaths", key);
+      }
+      if (opts?.currentDocumentExists !== undefined) {
+        url.searchParams.set("currentDocument.exists", String(opts.currentDocumentExists));
+      }
+      return fetchFn(url.toString(), {
+        method: "PATCH",
+        headers: await authHeaders(),
+        body: JSON.stringify({
+          fields: encodeFirestoreFields(Object.fromEntries(entries)),
+        }),
+      });
     });
 
     if (!response.ok) {
@@ -544,11 +650,13 @@ export function createFirestoreClient(options: FirestoreClientOptions): Firestor
     structuredQuery: StructuredQuery,
     parentPath?: string,
   ): Promise<FirestoreQueryRow<T>[]> => {
-    const targetRoot = parentPath ? docName(parentPath) : databaseRoot;
-    const response = await fetchFn(`${baseUrl}/${targetRoot}:runQuery`, {
-      method: "POST",
-      headers: await authHeaders(),
-      body: JSON.stringify({ structuredQuery }),
+    const response = await executeWithDbDiscovery(async () => {
+      const targetRoot = parentPath ? docName(parentPath) : getDatabaseRoot();
+      return fetchFn(`${baseUrl}/${targetRoot}:runQuery`, {
+        method: "POST",
+        headers: await authHeaders(),
+        body: JSON.stringify({ structuredQuery }),
+      });
     });
 
     if (!response.ok) {
@@ -560,6 +668,7 @@ export function createFirestoreClient(options: FirestoreClientOptions): Firestor
       readTime?: string;
     }>;
 
+    const databaseRoot = getDatabaseRoot();
     const rows: FirestoreQueryRow<T>[] = [];
     for (const item of payload) {
       if (!item.document) {
@@ -582,11 +691,13 @@ export function createFirestoreClient(options: FirestoreClientOptions): Firestor
   };
 
   const beginTransaction = async (): Promise<string> => {
-    const response = await fetchFn(`${baseUrl}/${databaseRoot}:beginTransaction`, {
-      method: "POST",
-      headers: await authHeaders(),
-      body: JSON.stringify({ options: { readWrite: {} } }),
-    });
+    const response = await executeWithDbDiscovery(async () =>
+      fetchFn(`${baseUrl}/${getDatabaseRoot()}:beginTransaction`, {
+        method: "POST",
+        headers: await authHeaders(),
+        body: JSON.stringify({ options: { readWrite: {} } }),
+      }),
+    );
 
     if (!response.ok) {
       throw await parseFirestoreError(response);
@@ -603,7 +714,7 @@ export function createFirestoreClient(options: FirestoreClientOptions): Firestor
     transaction: string,
     writes: FirestoreWrite[],
   ): Promise<void> => {
-    const response = await fetchFn(`${baseUrl}/${databaseRoot}:commit`, {
+    const response = await fetchFn(`${baseUrl}/${getDatabaseRoot()}:commit`, {
       method: "POST",
       headers: await authHeaders(),
       body: JSON.stringify({ transaction, writes }),
@@ -616,7 +727,7 @@ export function createFirestoreClient(options: FirestoreClientOptions): Firestor
 
   const rollbackTransaction = async (transaction: string): Promise<void> => {
     try {
-      await fetchFn(`${baseUrl}/${databaseRoot}:rollback`, {
+      await fetchFn(`${baseUrl}/${getDatabaseRoot()}:rollback`, {
         method: "POST",
         headers: await authHeaders(),
         body: JSON.stringify({ transaction }),

@@ -107,10 +107,13 @@ export const authRoutes = new Hono<WorkerAppEnv>()
         backendError: null,
       });
     } catch (error) {
-      const message =
+      const baseMessage =
         error instanceof FirestoreError
           ? error.message
           : "Gagal memeriksa status awal Firestore pada Worker.";
+      const message = resolved.firebaseProjectMismatch
+        ? `${baseMessage} Project ID pada FIREBASE_SERVICE_ACCOUNT_JSON berbeda dari VITE_FIREBASE_PROJECT_ID.`
+        : baseMessage;
       console.error("Setup status check failed:", error instanceof Error ? error.message : error);
       return context.json({
         configured: true,

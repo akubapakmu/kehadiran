@@ -145,4 +145,73 @@ describe("createFirestoreClient", () => {
 
     expect(calls.some((c) => c.url.endsWith(":rollback"))).toBe(true);
   });
+
+  it("menemukan otomatis database Firestore bernama ketika (default) mengembalikan array 404", async () => {
+    const { privateKey } = await generateKeyPair("RS256", { extractable: true });
+    const pkcs8 = await exportPKCS8(privateKey);
+    const seenUrls: string[] = [];
+
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      seenUrls.push(url);
+
+      if (url === "https://oauth2.googleapis.com/token") {
+        return new Response(JSON.stringify({ access_token: "ya29.mock", expires_in: 3600 }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      if (url.includes("/databases/(default)/documents:runQuery")) {
+        return new Response(
+          JSON.stringify([
+            {
+              error: {
+                code: 404,
+                status: "NOT_FOUND",
+                message: "The database (default) does not exist for project prima-test.",
+              },
+            },
+          ]),
+          { status: 404, headers: { "Content-Type": "application/json" } },
+        );
+      }
+
+      if (url === "https://firestore.googleapis.com/v1/projects/prima-test/databases") {
+        return new Response(
+          JSON.stringify({
+            databases: [{ name: "projects/prima-test/databases/spensada-db" }],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+
+      if (url.includes("/databases/spensada-db/documents:runQuery")) {
+        return new Response(JSON.stringify([{ readTime: "2026-12-21T00:00:00Z" }]), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      return new Response("Not found", { status: 404 });
+    });
+
+    const client = createFirestoreClient({
+      projectId: "prima-test",
+      serviceAccount: {
+        type: "service_account",
+        project_id: "prima-test",
+        client_email: "svc@prima-test.iam.gserviceaccount.com",
+        private_key: pkcs8,
+        token_uri: "https://oauth2.googleapis.com/token",
+      },
+      fetchFn: fetchMock as typeof fetch,
+    });
+
+    const rows = await client.runQuery({ from: [{ collectionId: "staff" }], limit: 1 });
+    expect(rows).toEqual([]);
+    expect(seenUrls.some((u) => u.includes("/databases/spensada-db/documents:runQuery"))).toBe(
+      true,
+    );
+  });
 });
