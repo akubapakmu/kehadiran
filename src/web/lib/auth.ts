@@ -14,6 +14,11 @@ export interface SetupStatusPayload {
   configured: boolean;
   needsBootstrap: boolean;
   passwordAuthReady: boolean;
+  backendError?: {
+    code: string;
+    status: number;
+    message: string;
+  } | null;
 }
 
 export class UnauthorizedError extends Error {

@@ -407,6 +407,7 @@ describe("Auth, RBAC, Admin API & R2 Assets integration", () => {
       configured: true,
       needsBootstrap: true,
       passwordAuthReady: true,
+      backendError: null,
     });
 
     const first = await bootstrapAdmin();
@@ -419,6 +420,7 @@ describe("Auth, RBAC, Admin API & R2 Assets integration", () => {
       configured: true,
       needsBootstrap: false,
       passwordAuthReady: true,
+      backendError: null,
     });
 
     const second = await app.request(

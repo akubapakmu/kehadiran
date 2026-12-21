@@ -195,8 +195,16 @@ export function decodeFirestoreFields(
   return output;
 }
 
+const defaultFetch: typeof fetch = (input, init) => fetch(input, init);
+
 function normalizePemKey(rawKey: string): string {
-  return rawKey.replace(/\\n/g, "\n").trim();
+  return rawKey
+    .trim()
+    .replace(/^["']+|["']+$/g, "")
+    .replace(/\\r\\n/g, "\n")
+    .replace(/\r\n/g, "\n")
+    .replace(/\\n/g, "\n")
+    .trim();
 }
 
 /**
@@ -205,7 +213,7 @@ function normalizePemKey(rawKey: string): string {
  */
 export async function getGoogleAccessToken(
   serviceAccount: FirebaseServiceAccount,
-  fetchFn: typeof fetch = fetch,
+  fetchFn: typeof fetch = defaultFetch,
 ): Promise<string> {
   const tokenUri = serviceAccount.token_uri || GOOGLE_TOKEN_URI_DEFAULT;
   const cacheKey = `${serviceAccount.client_email}|${tokenUri}`;
@@ -215,7 +223,16 @@ export async function getGoogleAccessToken(
     return cached.accessToken;
   }
 
-  const privateKey = await importPKCS8(normalizePemKey(serviceAccount.private_key), "RS256");
+  let privateKey: CryptoKey;
+  try {
+    privateKey = await importPKCS8(normalizePemKey(serviceAccount.private_key), "RS256");
+  } catch {
+    throw new FirestoreError(
+      "Kunci privat Service Account tidak dapat dibaca (pastikan format PEM PKCS#8 valid).",
+      500,
+      "SERVICE_ACCOUNT_KEY_INVALID",
+    );
+  }
   const nowSec = Math.floor(nowMs / 1000);
 
   const header: { alg: "RS256"; typ: "JWT"; kid?: string } = { alg: "RS256", typ: "JWT" };
@@ -244,15 +261,30 @@ export async function getGoogleAccessToken(
   });
 
   if (!response.ok) {
-    throw new FirestoreError(
-      "Gagal memperoleh token akses layanan Google dari Service Account.",
-      response.status,
-    );
+    let errorCode = "OAUTH_TOKEN_ERROR";
+    let message = "Gagal memperoleh token akses layanan Google dari Service Account.";
+    try {
+      const errBody = (await response.json()) as { error?: string };
+      if (errBody.error) {
+        errorCode = `OAUTH_${errBody.error.toUpperCase()}`;
+        if (errBody.error === "invalid_grant") {
+          message =
+            "Kunci Service Account ditolak Google (invalid_grant). Periksa apakah kunci masih aktif dan belum dicabut.";
+        }
+      }
+    } catch {
+      // Abaikan jika body error bukan JSON
+    }
+    throw new FirestoreError(message, response.status, errorCode);
   }
 
   const data = (await response.json()) as { access_token?: string; expires_in?: number };
   if (!data.access_token) {
-    throw new FirestoreError("Respons token OAuth2 Google tidak menyertakan access_token.", 502);
+    throw new FirestoreError(
+      "Respons token OAuth2 Google tidak menyertakan access_token.",
+      502,
+      "OAUTH_MISSING_TOKEN",
+    );
   }
 
   const expiresInMs = Math.max(60, data.expires_in ?? 3600) * 1000;
@@ -297,6 +329,30 @@ async function parseFirestoreError(response: Response): Promise<FirestoreError> 
 
   if (isConflictStatus(response.status, grpcStatus)) {
     return new FirestoreConflictError(detailMessage, grpcStatus ?? "CONFLICT");
+  }
+
+  if (grpcStatus === "PERMISSION_DENIED") {
+    return new FirestoreError(
+      "Akses Firestore ditolak (PERMISSION_DENIED). Pastikan Cloud Firestore API aktif dan Service Account memiliki peran Cloud Datastore User.",
+      response.status,
+      grpcStatus,
+    );
+  }
+
+  if (grpcStatus === "UNAUTHENTICATED") {
+    return new FirestoreError(
+      "Autentikasi ke Firestore gagal (UNAUTHENTICATED). Periksa kredensial Service Account pada Worker.",
+      response.status,
+      grpcStatus,
+    );
+  }
+
+  if (grpcStatus === "NOT_FOUND") {
+    return new FirestoreError(
+      "Database Firestore (default) tidak ditemukan pada proyek Firebase. Pastikan Firestore Standard sudah dibuat di Firebase Console.",
+      response.status,
+      grpcStatus,
+    );
   }
 
   return new FirestoreError(detailMessage, response.status, grpcStatus);
@@ -365,7 +421,7 @@ interface RawFirestoreDocument {
 }
 
 export function createFirestoreClient(options: FirestoreClientOptions): FirestoreClient {
-  const fetchFn = options.fetchFn ?? fetch;
+  const fetchFn = options.fetchFn ?? defaultFetch;
   const baseUrl = options.emulatorHost
     ? `${normalizeEmulatorHost(options.emulatorHost)}/v1`
     : "https://firestore.googleapis.com/v1";

@@ -6,7 +6,13 @@ import {
   R2_PREFIXES,
   STAFF_ROLE_LABELS,
 } from "../domain.ts";
-import { isClientGoogleAuthReady, parseFirebaseServiceAccount } from "../env.ts";
+import {
+  ClientEnvSchema,
+  isClientGoogleAuthReady,
+  parseFirebaseServiceAccount,
+  sanitizeEnvString,
+  sanitizeFirebaseAuthDomain,
+} from "../env.ts";
 import {
   AcademicYearSchema,
   CreateStaffInputSchema,
@@ -90,16 +96,40 @@ describe("Skema bersama auth & administrasi", () => {
   });
 });
 
-describe("parseFirebaseServiceAccount", () => {
-  it("menerima JSON service account yang lengkap", () => {
+describe("parseFirebaseServiceAccount & sanitasi env", () => {
+  it("membersihkan tanda kutip, koma, dan skema URL liar dari nilai env Firebase", () => {
+    expect(sanitizeEnvString(' "AIzaContohKey", ')).toBe("AIzaContohKey");
+    expect(sanitizeFirebaseAuthDomain('spensadaqr.firebaseapp.com"')).toBe(
+      "spensadaqr.firebaseapp.com",
+    );
+    expect(sanitizeFirebaseAuthDomain("https://spensadaqr.firebaseapp.com/,")).toBe(
+      "spensadaqr.firebaseapp.com",
+    );
+
+    const parsed = ClientEnvSchema.parse({
+      VITE_FIREBASE_API_KEY: ' "AIzaContohKey",',
+      VITE_FIREBASE_AUTH_DOMAIN: 'spensadaqr.firebaseapp.com"',
+      VITE_FIREBASE_PROJECT_ID: "'spensadaqr'",
+      VITE_FIREBASE_APP_ID: '"1:123:web:abc";',
+    });
+
+    expect(parsed).toEqual({
+      VITE_FIREBASE_API_KEY: "AIzaContohKey",
+      VITE_FIREBASE_AUTH_DOMAIN: "spensadaqr.firebaseapp.com",
+      VITE_FIREBASE_PROJECT_ID: "spensadaqr",
+      VITE_FIREBASE_APP_ID: "1:123:web:abc",
+    });
+  });
+
+  it("menerima JSON service account yang lengkap termasuk yang terbungkus tanda kutip", () => {
     const raw = JSON.stringify({
       type: "service_account",
-      project_id: "prima-dev-example",
+      project_id: 'prima-dev-example"',
       client_email: "worker@prima-dev-example.iam.gserviceaccount.com",
       private_key: "-----BEGIN PRIVATE KEY-----\nexample\n-----END PRIVATE KEY-----\n",
     });
 
-    const result = parseFirebaseServiceAccount(raw);
+    const result = parseFirebaseServiceAccount(`'${raw}'`);
     expect(result.valid).toBe(true);
     expect(result.data?.project_id).toBe("prima-dev-example");
   });

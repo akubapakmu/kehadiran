@@ -25,7 +25,7 @@ import {
   verifyFirebaseIdToken,
   verifyPasswordWithIdentityToolkit,
 } from "../lib/firebase-auth.ts";
-import { FirestoreConflictError } from "../lib/firestore.ts";
+import { FirestoreConflictError, FirestoreError } from "../lib/firestore.ts";
 import {
   buildLoginRateLimitKey,
   clearLoginFailures,
@@ -80,28 +80,50 @@ export const authRoutes = new Hono<WorkerAppEnv>()
         configured: false,
         needsBootstrap: false,
         passwordAuthReady,
+        backendError: null,
       });
     }
 
-    const bootstrapSnap = await firestore.getDocument<BootstrapLockDoc>("settings/bootstrap");
-    if (bootstrapSnap.exists) {
+    try {
+      const bootstrapSnap = await firestore.getDocument<BootstrapLockDoc>("settings/bootstrap");
+      if (bootstrapSnap.exists) {
+        return context.json({
+          configured: true,
+          needsBootstrap: false,
+          passwordAuthReady,
+          backendError: null,
+        });
+      }
+
+      const existingStaff = await firestore.runQuery<StoredStaffDoc>({
+        from: [{ collectionId: "staff" }],
+        limit: 1,
+      });
+
+      return context.json({
+        configured: true,
+        needsBootstrap: existingStaff.length === 0,
+        passwordAuthReady,
+        backendError: null,
+      });
+    } catch (error) {
+      const message =
+        error instanceof FirestoreError
+          ? error.message
+          : "Gagal memeriksa status awal Firestore pada Worker.";
+      console.error("Setup status check failed:", error instanceof Error ? error.message : error);
       return context.json({
         configured: true,
         needsBootstrap: false,
         passwordAuthReady,
+        backendError: {
+          code:
+            error instanceof FirestoreError ? (error.code ?? "FIRESTORE_ERROR") : "INTERNAL_ERROR",
+          status: error instanceof FirestoreError ? error.status : 500,
+          message,
+        },
       });
     }
-
-    const existingStaff = await firestore.runQuery<StoredStaffDoc>({
-      from: [{ collectionId: "staff" }],
-      limit: 1,
-    });
-
-    return context.json({
-      configured: true,
-      needsBootstrap: existingStaff.length === 0,
-      passwordAuthReady,
-    });
   })
   .post(
     "/setup",

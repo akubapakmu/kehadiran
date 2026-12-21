@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { R2_PREFIXES } from "../shared/domain.ts";
 import type { WorkerAppEnv } from "./lib/auth.ts";
 import { inspectWorkerEnv } from "./lib/env.ts";
+import { FirestoreConflictError, FirestoreError } from "./lib/firestore.ts";
 import { adminRoutes } from "./routes/admin.ts";
 import { assetsRoutes } from "./routes/assets.ts";
 import { authRoutes } from "./routes/auth.ts";
@@ -29,6 +30,12 @@ const app = new Hono<WorkerAppEnv>()
   })
   .onError((error, context) => {
     console.error("Unhandled API error:", error.message);
+    if (error instanceof FirestoreConflictError) {
+      return context.json({ message: error.message, code: error.code }, 409);
+    }
+    if (error instanceof FirestoreError) {
+      return context.json({ message: error.message, code: error.code }, 502);
+    }
     return context.json({ message: "Terjadi kesalahan internal pada server." }, 500);
   });
 
