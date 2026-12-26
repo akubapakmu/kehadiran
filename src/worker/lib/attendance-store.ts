@@ -1,7 +1,10 @@
 import { TZDate } from "@date-fns/tz";
 import { format } from "date-fns";
 import type {
+  AttendanceChangeRecord,
+  AttendanceChangeSnapshot,
   AttendanceClosedReasonType,
+  AttendanceCorrectionResult,
   AttendanceEntryRecord,
   AttendanceErrorResponse,
   AttendanceRecordResult,
@@ -16,8 +19,9 @@ import {
   type Weekday,
 } from "../../shared/domain.ts";
 import type { HolidayEntry, SchoolSettings, StaffProfile } from "../../shared/schemas.ts";
+import { canCorrectAttendanceClass } from "./attendance-access.ts";
 import { type FirestoreClient, FirestoreConflictError } from "./firestore.ts";
-import { loadSchoolSettings } from "./school-data.ts";
+import { loadSchoolSettings, loadStaffHomeroomAssignments } from "./school-data.ts";
 import { findStudentByNisn } from "./students.ts";
 
 const JS_DAY_TO_WEEKDAY: readonly Weekday[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -336,5 +340,152 @@ export async function recordDailyArrival(
 
   throw new FirestoreConflictError(
     "Gagal menyelesaikan transaksi pencatatan kehadiran setelah beberapa percobaan.",
+  );
+}
+
+function snapshotFromEntry(entry: AttendanceEntryRecord): AttendanceChangeSnapshot {
+  return {
+    status: entry.status,
+    arrivalTime: entry.arrivalTime,
+    source: entry.source,
+    reason: entry.reason,
+  };
+}
+
+export interface CorrectAttendanceEntryParams {
+  firestore: FirestoreClient;
+  actor: StaffProfile;
+  dateKey: string;
+  studentId: string;
+  status: AttendanceStatus;
+  reason: string;
+  now?: Date;
+}
+
+export type CorrectAttendanceEntryOutcome =
+  | {
+      kind: "corrected";
+      httpStatus: 200;
+      payload: AttendanceCorrectionResult;
+    }
+  | {
+      kind: "rejected";
+      httpStatus: 403 | 404 | 409;
+      error: {
+        code: "FORBIDDEN" | "NOT_FOUND" | "UNCHANGED";
+        message: string;
+      };
+    };
+
+export async function correctAttendanceEntry(
+  params: CorrectAttendanceEntryParams,
+): Promise<CorrectAttendanceEntryOutcome> {
+  const { firestore, actor, dateKey, studentId, status } = params;
+  const trimmedReason = params.reason.trim();
+  const settings = await loadSchoolSettings(firestore);
+  const clock = resolveSchoolClock(params.now ?? new Date(), settings.timezone);
+  const assignments = actor.roles.includes("admin")
+    ? []
+    : await loadStaffHomeroomAssignments(firestore, settings.academicYear, actor.uid);
+
+  for (let attempt = 1; attempt <= MAX_ATTENDANCE_TX_ATTEMPTS; attempt += 1) {
+    try {
+      return await firestore.runTransaction<CorrectAttendanceEntryOutcome>(async (tx) => {
+        const entryPath = `attendanceDays/${dateKey}/entries/${studentId}`;
+        const existingSnap = await tx.get<Partial<AttendanceEntryRecord>>(entryPath);
+        if (!existingSnap.exists || !existingSnap.data) {
+          return {
+            kind: "rejected",
+            httpStatus: 404,
+            error: {
+              code: "NOT_FOUND",
+              message: "Catatan absensi siswa pada tanggal ini tidak ditemukan.",
+            },
+          };
+        }
+
+        const existing = hydrateAttendanceEntry(studentId, existingSnap.data);
+        const academicYear = existing.academicYear || settings.academicYear;
+        if (
+          !canCorrectAttendanceClass({
+            staff: actor,
+            assignments,
+            classId: existing.classId,
+            className: existing.className,
+            academicYear,
+          })
+        ) {
+          return {
+            kind: "rejected",
+            httpStatus: 403,
+            error: {
+              code: "FORBIDDEN",
+              message: "Anda tidak memiliki izin untuk mengoreksi catatan absensi ini.",
+            },
+          };
+        }
+
+        if (existing.status === status) {
+          return {
+            kind: "rejected",
+            httpStatus: 409,
+            error: {
+              code: "UNCHANGED",
+              message: "Status absensi yang Anda pilih sama dengan catatan saat ini.",
+            },
+          };
+        }
+
+        const changeId = crypto.randomUUID();
+        const before = snapshotFromEntry(existing);
+        const updated: AttendanceEntryRecord = {
+          ...existing,
+          status,
+          source: "correction",
+          reason: trimmedReason,
+          updatedAt: clock.nowIso,
+          updatedBy: actor.uid,
+        };
+        const after = snapshotFromEntry(updated);
+        const change: AttendanceChangeRecord = {
+          id: changeId,
+          dateKey,
+          studentId,
+          actorUid: actor.uid,
+          actorName: actor.name,
+          changedAt: clock.nowIso,
+          reason: trimmedReason,
+          before,
+          after,
+        };
+
+        tx.update(entryPath, {
+          status: updated.status,
+          source: updated.source,
+          reason: updated.reason,
+          updatedAt: updated.updatedAt,
+          updatedBy: updated.updatedBy,
+        });
+        tx.create(`${entryPath}/changes/${changeId}`, change as unknown as Record<string, unknown>);
+
+        return {
+          kind: "corrected",
+          httpStatus: 200,
+          payload: {
+            entry: updated,
+            change,
+          },
+        };
+      });
+    } catch (error) {
+      if (error instanceof FirestoreConflictError && attempt < MAX_ATTENDANCE_TX_ATTEMPTS) {
+        continue;
+      }
+      throw error;
+    }
+  }
+
+  throw new FirestoreConflictError(
+    "Gagal menyelesaikan transaksi koreksi absensi setelah beberapa percobaan.",
   );
 }
