@@ -16,11 +16,12 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { hasAnyRole, type MePayload, meQueryOptions } from "@/lib/auth";
 import { AdminPage } from "@/routes/admin-page";
+import { AttendancePage } from "@/routes/attendance-page";
 import { ChangelogCoverPage } from "@/routes/changelog-cover-page";
 import { HomePage } from "@/routes/home-page";
 import { LoginPage } from "@/routes/login-page";
 import { OgLoginPage } from "@/routes/og-login-page";
-import { PlaceholderPage } from "@/routes/placeholder-page";
+import { ReportsPage } from "@/routes/reports-page";
 import { ScanPage } from "@/routes/scan-page";
 import { StudentsPage } from "@/routes/students-page";
 
@@ -142,13 +143,7 @@ const attendanceRoute = createRoute({
   path: "/attendance",
   component: () => (
     <ProtectedLayout allowedRoles={["homeroom_teacher", "tu", "headmaster", "admin"]}>
-      {() => (
-        <PlaceholderPage
-          title="Absensi kelas"
-          summary="Di sini wali kelas akan melihat catatan kehadiran kelasnya."
-          nextStep="Koreksi Izin, Sakit, dan Alfa belum bisa dilakukan. Kembali ke beranda, lalu buka tugas yang sudah tersedia."
-        />
-      )}
+      {(session) => <AttendancePage session={session} />}
     </ProtectedLayout>
   ),
 });
@@ -168,13 +163,7 @@ const reportsRoute = createRoute({
   path: "/reports",
   component: () => (
     <ProtectedLayout allowedRoles={["headmaster", "tu", "homeroom_teacher", "admin"]}>
-      {() => (
-        <PlaceholderPage
-          title="Rekap"
-          summary="Di sini kepala sekolah dan TU akan melihat ringkasan kehadiran."
-          nextStep="Rekap dan unduhan laporan belum tersedia. Jangan memakai angka dari layar ini, karena datanya belum ditampilkan."
-        />
-      )}
+      {(session) => <ReportsPage session={session} />}
     </ProtectedLayout>
   ),
 });

@@ -99,3 +99,52 @@ export async function loadActiveHomeroomAssignments(
     }))
     .sort((a, b) => collator.compare(a.className, b.className));
 }
+
+/**
+ * Memuat seluruh penugasan wali kelas pada tahun ajaran, termasuk yang sudah berakhir.
+ * Dipakai untuk cakupan riwayat D-24.
+ */
+export async function loadStaffHomeroomAssignments(
+  firestore: FirestoreClient,
+  academicYear: string,
+  staffUid: string,
+): Promise<HomeroomAssignment[]> {
+  const rows = await firestore.runQuery<StoredClassAssignmentDoc>({
+    from: [{ collectionId: "classAssignments" }],
+    where: {
+      compositeFilter: {
+        op: "AND",
+        filters: [
+          {
+            fieldFilter: {
+              field: { fieldPath: "academicYear" },
+              op: "EQUAL",
+              value: { stringValue: academicYear },
+            },
+          },
+          {
+            fieldFilter: {
+              field: { fieldPath: "staffUid" },
+              op: "EQUAL",
+              value: { stringValue: staffUid },
+            },
+          },
+        ],
+      },
+    },
+  });
+
+  const collator = new Intl.Collator("id", { numeric: true, sensitivity: "base" });
+  return rows
+    .map((row) => ({
+      id: row.data.id ?? row.id,
+      staffUid: row.data.staffUid,
+      classId: row.data.classId,
+      className: row.data.className,
+      academicYear: row.data.academicYear,
+      startDate: row.data.startDate,
+      endDate: row.data.endDate ?? null,
+      active: Boolean(row.data.active),
+    }))
+    .sort((a, b) => collator.compare(a.className, b.className));
+}

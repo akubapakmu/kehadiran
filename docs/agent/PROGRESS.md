@@ -155,3 +155,20 @@ Percobaan terakhir ke Google OAuth dan Firestore mendapat 403 dari proxy. Permin
   - Browser: `/login` desktop 1280x800 dan mobile 390x844, termasuk kirim username fiktif yang ditolak, fokus keyboard, dan tanpa overflow horizontal.
   - Layar setelah masuk belum diverifikasi di lingkungan ini karena `.dev.vars` tidak ada.
   - Demo: rekaman masuk ada di `out/product-demo/` dan `out/website-scroll/`. Video bernarasi belum dibuat karena Kokoro belum terpasang.
+
+## ABS-08 koreksi wali kelas dan rekap kepala sekolah
+
+- Keputusan rekomendasi sesi ini dicatat sebagai **D-47 sampai D-50**: izin daftar/koreksi/rekap dipisah dari pindai, koreksi hanya wali kelas aktif plus admin, alasan 3–300 karakter, koreksi hanya pada catatan yang sudah ada, Hadir dan Terlambat tidak tumpang tindih, ekspor tetap ABS-09.
+- Kontrak bersama: `GET /api/attendance`, `PATCH /api/attendance/:date/:studentId`, `GET /api/reports/attendance`. Siswa tanpa catatan tampil sebagai belum ada catatan, bukan Alfa.
+- Backend daftar dan koreksi memakai `classAssignments` untuk cakupan D-24, termasuk kunci kelas pendek. Koreksi dan audit `attendanceDays/{date}/entries/{studentId}/changes/{id}` ditulis dalam satu transaksi.
+- UI `/attendance` dan `/reports` memakai TanStack Table v9, filter, urutan, dan paginasi. Rekap tidak menampilkan tombol unduh palsu; teksnya "Unduhan laporan belum tersedia."
+- Beranda tidak lagi mengatakan koreksi atau rekap belum tersedia.
+- Pemeriksaan aktual:
+  - `pnpm lint`: 129 berkas, 0 galat.
+  - `pnpm typecheck`: lulus.
+  - `pnpm test`: 11 berkas, 71/71 tes lulus, termasuk RBAC daftar/koreksi/rekap, cakupan wali kelas D-24, alasan wajib, transaksi koreksi+audit, filter/urut/paginasi, dan rekap yang selaras dengan catatan fiktif Aisyah Putri Ramadhani, Bima Prasetyo, Citra Lestari, dan Dimas Saputra.
+  - `pnpm build`: lulus.
+  - `impeccable detect --json --changed`: `[]`.
+  - Browser desktop 1280x800 dan mobile 390x844: `/login` tampil, kiriman `wali.rina` ditolak dengan "Username atau kata sandi tidak valid.", dan `/attendance`, `/reports`, `/scan`, `/students`, `/admin` mengalihkan ke `/login` tanpa overflow horizontal.
+  - Pratinjau UI dengan sesi dan API tiruan, data fiktif Aisyah Putri Ramadhani, Bima Prasetyo, Citra Lestari, Dimas Saputra, dan Rina Kusuma, S.Pd.: tabel absensi, formulir koreksi, filter belum ada catatan, tampilan TU tanpa tombol koreksi, serta tabel rekap tanpa tombol unduh. Ini bukan login staf sungguhan.
+  - Layar `/attendance` dan `/reports` dengan akun staf sungguhan tidak diverifikasi. `.dev.vars` tidak ada dan kata sandi staf tidak tersedia. Tidak ada hasil login yang dikarang.

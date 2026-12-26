@@ -11,10 +11,10 @@ web
 Staf SMP Negeri 1 Dawe Kudus. Siswa tidak punya akun dan tidak membuka aplikasi. Lima peran staf memakai halaman masuk yang sama:
 
 - Guru piket memindai QR kedatangan di koridor sekolah yang terang, sering di HP, kadang di laptop.
-- Wali kelas melihat kehadiran kelasnya. Koreksi Izin, Sakit, dan Alfa belum tersedia.
-- TU mencari dan merawat data siswa di laptop.
-- Kepala sekolah membutuhkan rekap. Rekap dan ekspor belum tersedia.
-- Admin mengatur sekolah, hari libur, logo, dan akun staf di laptop.
+- Wali kelas melihat kehadiran kelasnya dan mengoreksi catatan yang sudah ada dengan alasan wajib.
+- TU mencari dan merawat data siswa di laptop. TU juga melihat absensi dan rekap, tanpa mengoreksi.
+- Kepala sekolah melihat rekap kehadiran. Ekspor laporan belum tersedia.
+- Admin mengatur sekolah, hari libur, logo, dan akun staf di laptop. Admin juga dapat mengoreksi catatan semua kelas.
 
 Satu staf boleh memegang beberapa peran sekaligus.
 
@@ -36,13 +36,14 @@ Satu sekolah, lima peran staf, QR NISN, dan satu catatan kedatangan per hari. Si
 - Pindai QR: kamera laptop atau HP, pilih perangkat, hasil nama, kelas, jam, dan status, 20 pemindaian terakhir, input manual NISN dengan alasan 3 sampai 300 karakter.
 - Data siswa: tabel, filter, kelas, impor XLSX dengan pratinjau selisih, kartu QR PDF ukuran KTP dan PNG.
 - Administrasi: pengaturan sekolah, hari libur, unggah logo, akun staf, penugasan wali kelas.
-- Absensi kelas dan rekap masih berupa layar yang jujur belum tersedia.
+- Absensi kelas: tabel catatan per tanggal, filter kelas dan status, urutan nama atau jam datang, dan formulir koreksi wali kelas.
+- Rekap: tabel jumlah Hadir, Terlambat, Izin, Sakit, Alfa, dan siswa yang belum ada catatan. Unduhan laporan belum tersedia.
 
 ## Capabilities and Constraints
 
-Yang sudah ada: masuk, bootstrap, shell, beranda, pindai, data siswa, administrasi, placeholder absensi dan rekap.
+Yang sudah ada: masuk, bootstrap, shell, beranda, pindai, data siswa, administrasi, tabel absensi kelas, koreksi wali kelas, dan rekap kehadiran.
 
-Yang belum ada dan tidak boleh ditampilkan seolah sudah jalan: koreksi wali kelas, tabel absensi nyata, rekap, ekspor XLSX, PDF laporan, flyer JPG.
+Yang belum ada dan tidak boleh ditampilkan seolah sudah jalan: ekspor XLSX, PDF laporan, flyer JPG.
 
 Batasan teknis yang harus tetap: React + Hono, kontrak API, RBAC, aturan absensi, impor XLSX, kartu QR, perilaku pemindai. Lambang persegi `public/brand/logo-smp-1-dawe-square.jpg` adalah merek sekolah, favicon, cadangan BrandMark, dan cadangan kartu QR. Logo landscape PRIMA ada di `public/brand/logo-prima-landscape.png` dan dipakai di halaman masuk. Jangan membuat tiruannya.
 

@@ -9,11 +9,16 @@ import {
 } from "../../web/lib/scanner.ts";
 import { resolveSchoolClock } from "../../worker/lib/attendance-store.ts";
 import {
+  AttendanceCorrectionInputSchema,
+  AttendanceCorrectionReasonSchema,
+  AttendanceListQuerySchema,
   ManualAttendanceInputSchema,
   ManualAttendanceReasonSchema,
   ScanAttendanceInputSchema,
 } from "../attendance.ts";
 import { evaluateArrivalStatus, isEffectiveSchoolDay } from "../domain.ts";
+import { assignmentCoversAttendanceDate, assignmentMatchesClass } from "../homeroom-scope.ts";
+import { AttendanceReportQuerySchema } from "../reports.ts";
 
 describe("Skema input kehadiran harian (D-06, D-12, D-35)", () => {
   it("menerima NISN 10 digit utuh termasuk nol di depan pada ScanAttendanceInputSchema", () => {
@@ -38,6 +43,93 @@ describe("Skema input kehadiran harian (D-06, D-12, D-35)", () => {
       nisn: "0091234562",
       reason: "Kartu QR tertinggal di rumah.",
     });
+  });
+});
+
+describe("Kontrak daftar, koreksi, dan rekap absensi (ABS-08)", () => {
+  it("mewajibkan alasan koreksi 3-300 karakter setelah trim", () => {
+    expect(AttendanceCorrectionReasonSchema.safeParse("").success).toBe(false);
+    expect(AttendanceCorrectionReasonSchema.safeParse("ab").success).toBe(false);
+    expect(AttendanceCorrectionReasonSchema.safeParse("a".repeat(301)).success).toBe(false);
+    expect(
+      AttendanceCorrectionInputSchema.parse({
+        status: "excused",
+        reason: "  Surat izin dari orang tua.  ",
+      }),
+    ).toEqual({
+      status: "excused",
+      reason: "Surat izin dari orang tua.",
+    });
+  });
+
+  it("menerima filter daftar absensi dan rekap sesuai kontrak bersama", () => {
+    expect(
+      AttendanceListQuerySchema.parse({
+        dateKey: "2026-08-17",
+        classId: "2026-2027_7a",
+        status: "unrecorded",
+        sort: "studentName",
+        dir: "asc",
+        limit: "25",
+      }),
+    ).toMatchObject({
+      dateKey: "2026-08-17",
+      status: "unrecorded",
+    });
+    expect(
+      AttendanceReportQuerySchema.parse({
+        fromDate: "2026-08-17",
+        toDate: "2026-08-18",
+        classId: "2026-2027_7a",
+        sort: "className",
+      }),
+    ).toMatchObject({
+      fromDate: "2026-08-17",
+      toDate: "2026-08-18",
+    });
+  });
+
+  it("mencocokkan penugasan wali kelas lama yang memakai kunci kelas pendek (D-24)", () => {
+    expect(
+      assignmentMatchesClass(
+        { classId: "7a", className: "7A", academicYear: "2026/2027" },
+        "2026-2027_7a",
+        "7A",
+        "2026/2027",
+      ),
+    ).toBe(true);
+    expect(
+      assignmentCoversAttendanceDate(
+        {
+          id: "asg-1",
+          staffUid: "staff-wali",
+          classId: "7a",
+          className: "7A",
+          academicYear: "2026/2027",
+          startDate: "2026-07-15",
+          endDate: null,
+          active: true,
+        },
+        "2026-08-17",
+        "2026/2027",
+      ),
+    ).toBe(true);
+    expect(
+      assignmentCoversAttendanceDate(
+        {
+          id: "asg-old",
+          staffUid: "staff-wali-lama",
+          classId: "7a",
+          className: "7A",
+          academicYear: "2026/2027",
+          startDate: "2026-07-15",
+          endDate: "2026-08-10",
+          active: false,
+        },
+        "2026-08-17",
+        "2026/2027",
+      ),
+    ).toBe(false);
   });
 });
 
