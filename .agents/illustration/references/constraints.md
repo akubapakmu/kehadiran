@@ -22,7 +22,7 @@
 
 - Mode layar kerja mengutamakan keterbacaan. Ilustrasi paling besar di keadaan kosong, dan kecil atau tidak ada di formulir serta tabel.
 - `/scan` dipakai cepat di koridor. Hasil nama, kelas, dan status harus tetap lebih menonjol daripada gambar apa pun.
-- Setiap gambar punya teks alternatif. Jika gambar gagal dimuat, kalimat keadaan kosong tetap menjelaskan langkah berikutnya.
+- Setiap gambar punya teks alternatif berbahasa Indonesia lugas, sesuai `.agents/skills/bahasa-indonesia-plain/SKILL.md`. Jika gambar gagal dimuat, kalimat keadaan kosong tetap menjelaskan langkah berikutnya.
 - Hormati `prefers-reduced-motion`. Ilustrasi diam.
 
 ## Gaya yang ditolak

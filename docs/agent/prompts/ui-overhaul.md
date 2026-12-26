@@ -1,6 +1,6 @@
 # Prompt perombakan UI
 
-Tempel seluruh blok di bawah ke sesi baru. Prompt ini merombak tampilan repo mengikuti skill di `.agents/skills/` dan agen ilustrasi di `.agents/illustration/`.
+Tempel seluruh blok di bawah ke sesi baru. Prompt ini merombak tampilan repo mengikuti skill di `.agents/skills/`, skill bahasa di `.agents/skills/bahasa-indonesia-plain/SKILL.md`, dan agen ilustrasi di `.agents/illustration/`.
 
 ```text
 You are implementing a full visual and product-surface overhaul of the school attendance app in this repository.
@@ -41,6 +41,7 @@ Skills:
 - `.agents/skills/article-image/SKILL.md`
 - `.agents/skills/pulse-repo-stats/SKILL.md`
 - `.agents/skills/website-screenshot-reel/SKILL.md`
+- `.agents/skills/bahasa-indonesia-plain/SKILL.md`
 
 Illustration agent:
 
@@ -55,7 +56,7 @@ Product truth:
 - `AGENTS.md`
 - `docs/agent/README.md`
 - `docs/agent/CONTEXT.md`
-- `docs/agent/DECISIONS.md` (decisions through D-40 are final)
+- `docs/agent/DECISIONS.md` (decisions through D-41 are final)
 - `docs/agent/TASKS.md`
 - `docs/absensi/rancangan.md`
 - `README.md`
@@ -65,9 +66,10 @@ Product truth:
 
 1. User decisions in `docs/agent/DECISIONS.md` win.
 2. Impeccable: the brief wins. School brand, Indonesian copy, roles, and attendance rules are the brief.
-3. For any shipped screen, `deslopify-ui`, Impeccable craft-floor, and `.agents/illustration/references/constraints.md` win over decorative defaults in `landing-page` and `bento-features`.
-4. `saas-dashboard`, `landing-page`, `bento-features`, and `low-res-mockup` may produce HTML under `out/`. Recreate the chosen structure in the real React app. Do not ship Tailwind CDN pages as the product.
-5. If a skill would invent proof, replace the school emblem, draw a fake QR code, or show a feature the code does not have, skip that output and record why.
+3. All user-facing copy follows `.agents/skills/bahasa-indonesia-plain/SKILL.md`. Address staff as "Anda". Use sentence case. Keep official names such as PRIMA Absensi, NISN, and QR. Do not use the skill's informal "kamu" or "Yuk" examples in this staff app.
+4. For any shipped screen, `deslopify-ui`, Impeccable craft-floor, and `.agents/illustration/references/constraints.md` win over decorative defaults in `landing-page` and `bento-features`.
+5. `saas-dashboard`, `landing-page`, `bento-features`, and `low-res-mockup` may produce HTML under `out/`. Recreate the chosen structure in the real React app. Do not ship Tailwind CDN pages as the product.
+6. If a skill would invent proof, replace the school emblem, draw a fake QR code, or show a feature the code does not have, skip that output and record why.
 
 ## Hard constraints
 
@@ -136,6 +138,8 @@ Visual direction constraints that are already decided:
 - Keep Plus Jakarta Sans, already self-hosted in `public/fonts/`.
 - Keep Hugeicons.
 - Indonesian copy. No English marketing voice in the staff UI.
+- Rewrite every visible string with the plain-language skill: active verbs on buttons, sentence case, short sentences, errors that say what happened and what to do next, empty states that name the next step. Dates look like "4 Juni 2026". Times look like "10.00".
+- After the copy pass, review the screens with the skill's RASA check.
 
 ### 1. Low-res structure pass (`low-res-mockup`)
 
@@ -218,7 +222,7 @@ After the React screens and any accepted illustrations exist:
 6. Run `.agents/skills/impeccable/scripts/impeccable detect --json --changed`.
 7. Re-check desktop 1280x800 and mobile 390x844, including keyboard focus, empty states, and error states.
 
-User-facing copy must not mention ABS IDs, Firestore, R2, Hono, or task status.
+User-facing copy must not mention ABS IDs, Firestore, R2, Hono, or task status. Recheck every rewritten string against `.agents/skills/bahasa-indonesia-plain/SKILL.md`.
 
 ### 7. Share card (`og-image`)
 
@@ -283,6 +287,7 @@ If Firebase, camera, or image generation cannot be exercised, say exactly what w
 - `PRODUCT.md` and `DESIGN.md` exist and match the shipped UI
 - Every current staff screen is redesigned in React, including honest unfinished states
 - School emblem remains the brand mark
+- Every user-facing string follows the plain Indonesian skill and addresses staff as "Anda"
 - Shipped illustrations match the catalog, have provenance files, and do not carry UI text
 - Deslop audit is clean or remaining exceptions are justified
 - Lint, typecheck, tests, and build pass

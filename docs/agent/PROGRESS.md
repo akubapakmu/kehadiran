@@ -125,3 +125,8 @@ Percobaan terakhir ke Google OAuth dan Firestore mendapat 403 dari proxy. Permin
 - Folder `.agents/illustration/` menyimpan skill, templat prompt, katalog visual, dan batasan merek serta privasi (D-40).
 - Aset yang lolos tinjauan ditujukan ke `public/illustrations/`. Draf tetap di `out/illustration/`.
 - Prompt sesi perombakan UI disimpan di `docs/agent/prompts/ui-overhaul.md` dan mewajibkan agen ilustrasi untuk gambar pendukung.
+
+## Bahasa UI
+
+- Skill bahasa Indonesia lugas dari pengguna disimpan di `.agents/skills/bahasa-indonesia-plain/SKILL.md` (D-41).
+- Sapaan staf ditetapkan "Anda". Penulisan ulang seluruh teks layar ditunda ke sesi perombakan UI, supaya tidak bentrok dengan desain yang belum diganti.
