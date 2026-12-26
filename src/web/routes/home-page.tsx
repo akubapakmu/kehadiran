@@ -31,7 +31,7 @@ export function HomePage({ session }: HomePageProps) {
     {
       to: "/attendance",
       label: "Absensi kelas",
-      description: "Lihat catatan kelas. Koreksi wali kelas belum tersedia.",
+      description: "Lihat catatan kelas, filter tanggal, dan koreksi status jika Anda wali kelas.",
       icon: CheckListIcon,
       roles: ["homeroom_teacher", "tu", "headmaster", "admin"] as const,
     },
@@ -45,7 +45,7 @@ export function HomePage({ session }: HomePageProps) {
     {
       to: "/reports",
       label: "Rekap",
-      description: "Rekap kehadiran belum tersedia. Kembali lagi setelah fitur ini dibuka.",
+      description: "Lihat ringkasan Hadir, Terlambat, Izin, Sakit, Alfa, dan yang belum tercatat.",
       icon: Analytics01Icon,
       roles: ["headmaster", "tu", "homeroom_teacher", "admin"] as const,
     },

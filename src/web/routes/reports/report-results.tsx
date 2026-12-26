@@ -157,7 +157,7 @@ export function ReportResults({
 
   const emptyMessage = hasActiveFilters
     ? "Tidak ada baris rekap yang cocok dengan filter ini. Ubah tanggal atau kelas, atau hapus filter."
-    : "Belum ada rekap pada tanggal ini. Angka muncul setelah ada catatan kehadiran, atau setelah wali kelas mengisi Izin, Sakit, atau Alfa.";
+    : "Belum ada rekap pada tanggal ini. Angka muncul setelah ada catatan kehadiran. Siswa yang belum tercatat dihitung terpisah dari Alfa.";
 
   return (
     <div className="space-y-4">
