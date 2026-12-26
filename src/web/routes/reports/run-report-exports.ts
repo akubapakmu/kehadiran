@@ -70,7 +70,7 @@ function flyerScopeLabel(filters: ReportExportFilters): string {
   if (!filters.classId) {
     return "Semua kelas";
   }
-  return filters.classLabel.replace(/^Kelas\s+/u, "") || filters.classLabel;
+  return filters.classLabel;
 }
 
 async function loadReportForExport(

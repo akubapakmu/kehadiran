@@ -172,7 +172,7 @@ export async function buildFlyerJpegBlob(input: FlyerJpegInput): Promise<Blob> {
     ctx.fillText(copy.schoolName, 64, 110);
   }
 
-  ctx.fillStyle = "#dbeafe";
+  ctx.fillStyle = "#e4edf2";
   ctx.font = `600 24px ${fontFamily}`;
   ctx.fillText(copy.title, 64, 188);
 

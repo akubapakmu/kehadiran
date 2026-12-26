@@ -743,6 +743,62 @@ describe("Exports API ABS-09 (limit=all dan arsip R2)", () => {
     expect(new TextDecoder().decode(stored?.data)).toBe("%PDF-1.4 daftar siswa contoh");
   });
 
+  it("mengizinkan arsip laporan kelas tanpa classId untuk TU dan wali kelas yang punya penugasan", async () => {
+    seedAssignment({
+      id: "asg-hendro-7a",
+      staffUid: "staff-wali-hendro",
+      classId: "2026-2027_7a",
+      className: "7A",
+      academicYear: "2026/2027",
+      startDate: "2026-07-15",
+      endDate: null,
+      active: true,
+    });
+
+    const pdfBytes = new TextEncoder().encode("%PDF-1.4 laporan kelas contoh");
+    const tuHeaders = await makeStaffAuthHeaders({
+      uid: "staff-tu-siti",
+      name: "Siti Rahmawati",
+      username: "siti.tu",
+      roles: ["tu"],
+    });
+    const tuArchived = await archiveExport({
+      headers: tuHeaders,
+      query: `kind=class_report_pdf&dateKey=${DATE_KEY}&filename=laporan-kelas-semua-2026-08-17.pdf`,
+      contentType: EXPORT_CONTENT_TYPES.class_report_pdf,
+      body: pdfBytes,
+    });
+    expect(tuArchived.status).toBe(201);
+
+    const homeroomHeaders = await makeStaffAuthHeaders({
+      uid: "staff-wali-hendro",
+      name: "Hendro Wijaya, S.Pd.",
+      username: "hendro.wali",
+      roles: ["homeroom_teacher"],
+    });
+    const homeroomArchived = await archiveExport({
+      headers: homeroomHeaders,
+      query: `kind=class_report_pdf&dateKey=${DATE_KEY}&filename=laporan-kelas-wali-2026-08-17.pdf`,
+      contentType: EXPORT_CONTENT_TYPES.class_report_pdf,
+      body: pdfBytes,
+    });
+    expect(homeroomArchived.status).toBe(201);
+
+    const unassignedHeaders = await makeStaffAuthHeaders({
+      uid: "staff-wali-tanpa-kelas",
+      name: "Wali Tanpa Kelas",
+      username: "wali.kosong",
+      roles: ["homeroom_teacher"],
+    });
+    const unassignedDenied = await archiveExport({
+      headers: unassignedHeaders,
+      query: `kind=class_report_pdf&dateKey=${DATE_KEY}&filename=laporan-kelas-kosong-2026-08-17.pdf`,
+      contentType: EXPORT_CONTENT_TYPES.class_report_pdf,
+      body: pdfBytes,
+    });
+    expect(unassignedDenied.status).toBe(403);
+  });
+
   it("menolak nama berkas yang memuat jalur dan berkas kosong", async () => {
     const tuHeaders = await makeStaffAuthHeaders({
       uid: "staff-tu-siti",

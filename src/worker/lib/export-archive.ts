@@ -87,12 +87,25 @@ export async function assertExportArchiveAccess(options: {
     };
   }
 
-  if (query.kind === "class_report_pdf" && !classId) {
-    return {
-      ok: false,
-      status: 400,
-      message: "Pilih kelas untuk laporan kelas, lalu coba lagi.",
-    };
+  if (
+    query.kind === "class_report_pdf" &&
+    !classId &&
+    !hasSchoolWideAttendanceList(staff) &&
+    staff.roles.includes("homeroom_teacher")
+  ) {
+    const settings = await loadSchoolSettings(firestore);
+    const assignments = await loadStaffHomeroomAssignments(
+      firestore,
+      settings.academicYear,
+      staff.uid,
+    );
+    if (assignments.length === 0) {
+      return {
+        ok: false,
+        status: 403,
+        message: "Anda tidak memiliki izin untuk mengarsipkan laporan kelas ini.",
+      };
+    }
   }
 
   const settings = await loadSchoolSettings(firestore);

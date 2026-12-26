@@ -172,3 +172,17 @@ Percobaan terakhir ke Google OAuth dan Firestore mendapat 403 dari proxy. Permin
   - Browser desktop 1280x800 dan mobile 390x844: `/login` tampil, kiriman `wali.rina` ditolak dengan "Username atau kata sandi tidak valid.", dan `/attendance`, `/reports`, `/scan`, `/students`, `/admin` mengalihkan ke `/login` tanpa overflow horizontal.
   - Pratinjau UI dengan sesi dan API tiruan, data fiktif Aisyah Putri Ramadhani, Bima Prasetyo, Citra Lestari, Dimas Saputra, dan Rina Kusuma, S.Pd.: tabel absensi, formulir koreksi, filter belum ada catatan, tampilan TU tanpa tombol koreksi, serta tabel rekap tanpa tombol unduh. Ini bukan login staf sungguhan.
   - Layar `/attendance` dan `/reports` dengan akun staf sungguhan tidak diverifikasi. `.dev.vars` tidak ada dan kata sandi staf tidak tersedia. Tidak ada hasil login yang dikarang.
+
+## ABS-09 ekspor XLSX, PDF, dan flyer JPG
+
+- Keputusan **D-51**: berkas dibuat di browser, angka sama dengan rekap, ekspor seluruh hasil filter, flyer tanpa nama/NISN, arsip R2 setelah unduhan.
+- `limit=all` pada daftar absensi, rekap, dan siswa. `POST /api/exports` mengarsipkan berkas ke `exports/`.
+- `/reports` mengunduh Excel, PDF, dan flyer JPG. `/attendance` mengunduh PDF laporan kelas. `/students` mengunduh PDF daftar siswa dan daftar kelas.
+- Flyer memakai logo landscape PRIMA, tanggal, jumlah per status, dan ringkasan per kelas. Nama dan NISN tidak digambar.
+- Pemeriksaan aktual:
+  - `pnpm lint`, `pnpm typecheck`, `pnpm test` 14 berkas 85/85, `pnpm build`: lulus.
+  - `impeccable detect --json --changed`: `[]`.
+  - Berkas contoh fiktif: rekap XLSX tanpa NISN; PDF rekap tanpa nama; PDF laporan kelas memuat Aisyah Putri Ramadhani, Bima Prasetyo, Citra Lestari, Dimas Saputra; flyer JPG semua kelas menampilkan Hadir 3, Terlambat 1, total kedatangan 4.
+  - Browser: `/login` desktop dan mobile, kiriman `tu.siti` ditolak, rute terlindungi kembali ke `/login`.
+  - Pratinjau sesi tiruan TU Siti Rahmawati pada 17 Agustus 2026: unduhan Excel, PDF rekap, flyer JPG, PDF laporan kelas, PDF daftar siswa, dan PDF daftar kelas. Flyer tanpa nama/NISN. PDF laporan kelas memuat Aisyah Putri Ramadhani dan Bima Prasetyo. Ini bukan login staf sungguhan.
+  - Login staf sungguhan tidak diverifikasi karena `.dev.vars` dan kata sandi tidak tersedia.
