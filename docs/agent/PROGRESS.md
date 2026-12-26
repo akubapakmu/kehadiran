@@ -202,3 +202,18 @@ Percobaan terakhir ke Google OAuth dan Firestore mendapat 403 dari proxy. Permin
   - `pnpm lint`, `pnpm typecheck`, `pnpm test` 14 berkas 85/85, `pnpm build`: lulus.
   - API live: scan ulang tidak menggandakan catatan, alasan manual kurang dari 3 karakter ditolak, NISN tidak terdaftar 404, siswa nonaktif 422.
   - Browser desktop 1280x800 dan mobile 390x844 dengan login staf fiktif: pindai, absensi wali, rekap TU, data siswa, dialog impor, dan penolakan TU di `/scan`. Halaman pindai mobile tidak meluber horizontal.
+
+## Sisa ABS-10 kamera tiruan, catatan rilis, dan PRODUCT.md
+
+- Keputusan **D-52**: pengguna memilih sisa uji kamera tiruan Chrome, catatan rilis absensi/rekap/ekspor, dan perapian `PRODUCT.md`.
+- Login guru piket fiktif `uji.piket.abs10`. Akun admin sungguhan tidak dipakai.
+- Kamera tiruan Chrome dengan berkas Y4M berisi QR NISN `0091234561`:
+  - Desktop: setelah **Mulai kamera**, satu track `live`. Kartu hasil menampilkan Aisyah Putri Ramadhani, kelas 7A, NISN 0091234561, status Sudah tercatat / Terlambat. Pengiriman ulang tidak macet di **Memproses**.
+  - **Berhenti** melepas track (`ended`) dan mengembalikan pratinjau idle. Jika berhenti saat simpan ulang, kartu hasil tetap selesai.
+  - Pindah ke Beranda di viewport 390x844 melepas track.
+  - Stub `NotAllowedError` menampilkan **Izin akses kamera ditolak**. Formulir manual tetap ada.
+  - Pemilih **Pilih perangkat kamera** muncul setelah harness menambah **Kamera uji kedua**. Ganti perangkat melepas stream lama dan membuka stream baru. Chrome palsu hanya punya satu kamera nyata; label perangkat pertama adalah jalur berkas Y4M.
+  - Membuka tab lain di VM ini tidak mengubah `document.visibilityState`. Peristiwa `visibilitychange` sintetis melepas track dan mengembalikan pratinjau idle.
+- Catatan rilis `changelog/absensi-rekap-ekspor.mdx` menjelaskan absensi kelas, koreksi, rekap, dan unduhan. Sampul ada di `public/changelog/absensi-rekap-ekspor/cover.png` dari rute `/cover/absensi-rekap-ekspor`. `changelog/gerbang-pagi.mdx` tidak lagi mengatakan absensi dan rekap belum tersedia. `PRODUCT.md` mencatat unduhan TU dan kepala sekolah, keputusan sampai D-51, serta sisa uji lapangan kamera, cetak sekolah, dan cadangan R2.
+- Pemeriksaan aktual: `pnpm lint`, `pnpm typecheck`, `pnpm test` 14 berkas 85/85, `pnpm build` lulus. `impeccable detect --json --changed`: `[]`.
+- Yang belum diuji: kamera fisik laptop dan HP, izin kamera sungguhan di perangkat sekolah, dua kamera fisik, serta tab tersembunyi alami di browser sekolah.
