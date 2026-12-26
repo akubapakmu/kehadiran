@@ -27,6 +27,7 @@ import {
   idCollator,
   loadClassesForAcademicYear,
   loadStudentsForAcademicYear,
+  resolvePagedListLimit,
 } from "./student-store.ts";
 
 const DEFAULT_REPORT_LIMIT = 25;
@@ -490,13 +491,12 @@ export async function buildAttendanceReport(options: {
 
   const sortField: AttendanceReportSortField = query.sort ?? "dateKey";
   const direction: SortDirection = query.dir ?? (sortField === "dateKey" ? "desc" : "asc");
-  const rawLimit = query.limit ? Number(query.limit) : DEFAULT_REPORT_LIMIT;
-  const limit = Number.isFinite(rawLimit)
-    ? Math.min(MAX_REPORT_LIMIT, Math.max(1, Math.trunc(rawLimit)))
-    : DEFAULT_REPORT_LIMIT;
+  const resolvedLimit = resolvePagedListLimit(query.limit, DEFAULT_REPORT_LIMIT, MAX_REPORT_LIMIT);
+  const listAll = resolvedLimit.mode === "all";
+  const limit = listAll ? 0 : resolvedLimit.limit;
 
   let decodedCursor: AttendanceReportCursor | null = null;
-  if (query.cursor && query.cursor.trim().length > 0) {
+  if (!listAll && query.cursor && query.cursor.trim().length > 0) {
     decodedCursor = decodeReportCursor(query.cursor.trim());
     if (!decodedCursor) {
       return {
@@ -587,13 +587,15 @@ export async function buildAttendanceReport(options: {
     addRowToTotals(totals, row);
   }
 
-  const { page, nextCursor } = paginateReportRows({
-    rows: filtered,
-    sortField,
-    direction,
-    limit,
-    cursor: decodedCursor,
-  });
+  const paged = listAll
+    ? { page: filtered, nextCursor: null }
+    : paginateReportRows({
+        rows: filtered,
+        sortField,
+        direction,
+        limit,
+        cursor: decodedCursor,
+      });
 
   return {
     ok: true,
@@ -601,8 +603,8 @@ export async function buildAttendanceReport(options: {
       fromDate: range.fromDate,
       toDate: range.toDate,
       academicYear: settings.academicYear,
-      rows: page,
-      nextCursor,
+      rows: paged.page,
+      nextCursor: paged.nextCursor,
       filteredCount: filtered.length,
       totals,
       visibleClasses,

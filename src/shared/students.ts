@@ -161,7 +161,7 @@ export const StudentListQuerySchema = z.object({
   limit: z
     .string()
     .trim()
-    .regex(/^\d+$/, "Batas jumlah baris harus berupa angka bulat positif.")
+    .regex(/^(all|\d+)$/, "Batas jumlah baris harus berupa angka bulat positif atau all.")
     .optional(),
 });
 export type StudentListQuery = z.infer<typeof StudentListQuerySchema>;

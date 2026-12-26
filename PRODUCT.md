@@ -37,13 +37,14 @@ Satu sekolah, lima peran staf, QR NISN, dan satu catatan kedatangan per hari. Si
 - Data siswa: tabel, filter, kelas, impor XLSX dengan pratinjau selisih, kartu QR PDF ukuran KTP dan PNG.
 - Administrasi: pengaturan sekolah, hari libur, unggah logo, akun staf, penugasan wali kelas.
 - Absensi kelas: tabel catatan per tanggal, filter kelas dan status, urutan nama atau jam datang, dan formulir koreksi wali kelas.
-- Rekap: tabel jumlah Hadir, Terlambat, Izin, Sakit, Alfa, dan siswa yang belum ada catatan. Unduhan laporan belum tersedia.
+- Rekap: tabel jumlah Hadir, Terlambat, Izin, Sakit, Alfa, dan siswa yang belum ada catatan. Staf dapat mengunduh Excel, PDF, dan flyer JPG sesuai filter.
+- Laporan kelas PDF dari `/attendance`. Daftar siswa dan daftar kelas PDF dari `/students` untuk TU dan admin.
 
 ## Capabilities and Constraints
 
-Yang sudah ada: masuk, bootstrap, shell, beranda, pindai, data siswa, administrasi, tabel absensi kelas, koreksi wali kelas, dan rekap kehadiran.
+Yang sudah ada: masuk, bootstrap, shell, beranda, pindai, data siswa, administrasi, tabel absensi kelas, koreksi wali kelas, rekap kehadiran, serta unduhan Excel, PDF, dan flyer JPG.
 
-Yang belum ada dan tidak boleh ditampilkan seolah sudah jalan: ekspor XLSX, PDF laporan, flyer JPG.
+Yang belum ada dan tidak boleh ditampilkan seolah sudah jalan: uji lapangan kamera laptop dan HP, serta pemeriksaan hasil cetak di sekolah.
 
 Batasan teknis yang harus tetap: React + Hono, kontrak API, RBAC, aturan absensi, impor XLSX, kartu QR, perilaku pemindai. Lambang persegi `public/brand/logo-smp-1-dawe-square.jpg` adalah merek sekolah, favicon, cadangan BrandMark, dan cadangan kartu QR. Logo landscape PRIMA ada di `public/brand/logo-prima-landscape.png` dan dipakai di halaman masuk. Jangan membuat tiruannya.
 

@@ -342,6 +342,25 @@ export function decodeStudentCursor(raw: string): StudentPageCursor | null {
   }
 }
 
+/**
+ * `limit=all` mengembalikan seluruh baris terfilter. Angka tetap dibatasi untuk halaman tabel.
+ */
+export function resolvePagedListLimit(
+  rawLimit: string | undefined,
+  defaultLimit: number,
+  maxLimit: number,
+): { mode: "all" } | { mode: "page"; limit: number } {
+  if (rawLimit === "all") {
+    return { mode: "all" };
+  }
+
+  const parsed = rawLimit ? Number(rawLimit) : defaultLimit;
+  const limit = Number.isFinite(parsed)
+    ? Math.min(maxLimit, Math.max(1, Math.trunc(parsed)))
+    : defaultLimit;
+  return { mode: "page", limit };
+}
+
 export function getStudentSortValue(student: StudentRecord, sortField: StudentSortField): string {
   if (sortField === "nisn") {
     return student.nisn;
@@ -382,12 +401,12 @@ export function filterSortAndPaginateStudents(options: {
   const activeFilter: StudentActiveFilter = query.active ?? "all";
   const sortField: StudentSortField = query.sort ?? "name";
   const direction: SortDirection = query.dir ?? "asc";
-
-  const rawLimit = query.limit ? Number(query.limit) : 25;
-  const limit = Number.isFinite(rawLimit) ? Math.min(200, Math.max(1, Math.trunc(rawLimit))) : 25;
+  const resolvedLimit = resolvePagedListLimit(query.limit, 25, 200);
+  const listAll = resolvedLimit.mode === "all";
+  const limit = listAll ? 0 : resolvedLimit.limit;
 
   let decodedCursor: StudentPageCursor | null = null;
-  if (query.cursor && query.cursor.trim().length > 0) {
+  if (!listAll && query.cursor && query.cursor.trim().length > 0) {
     decodedCursor = decodeStudentCursor(query.cursor.trim());
     if (!decodedCursor) {
       return { ok: false, message: "Parameter cursor paginasi tidak valid." };
@@ -418,6 +437,19 @@ export function filterSortAndPaginateStudents(options: {
   const sorted = [...filtered].sort((left, right) =>
     compareStudents(left, right, sortField, direction),
   );
+
+  if (listAll) {
+    return {
+      ok: true,
+      response: {
+        students: sorted,
+        nextCursor: null,
+        totalCount,
+        filteredCount: sorted.length,
+        academicYear,
+      },
+    };
+  }
 
   let startIndex = 0;
   if (decodedCursor) {

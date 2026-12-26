@@ -8,6 +8,7 @@ import { assetsRoutes } from "./routes/assets.ts";
 import { attendanceRoutes } from "./routes/attendance.ts";
 import { authRoutes } from "./routes/auth.ts";
 import { classesRoutes } from "./routes/classes.ts";
+import { exportsRoutes } from "./routes/exports.ts";
 import { meRoutes } from "./routes/me.ts";
 import { reportsRoutes } from "./routes/reports.ts";
 import { studentsRoutes } from "./routes/students.ts";
@@ -33,6 +34,7 @@ const app = new Hono<WorkerAppEnv>()
   .route("/students", studentsRoutes)
   .route("/attendance", attendanceRoutes)
   .route("/reports", reportsRoutes)
+  .route("/exports", exportsRoutes)
   .notFound((context) => {
     return context.json({ message: "Rute API tidak tersedia." }, 404);
   })

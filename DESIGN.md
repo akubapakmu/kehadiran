@@ -183,7 +183,7 @@ Komponen tanda tangan. Nama, kelas, jam, dan status. Kamera dan daftar terakhir 
 
 - **Do** pakai lambang `public/brand/logo-smp-1-dawe-square.jpg` di navigasi ringkas dan logo landscape `public/brand/logo-prima-landscape.png` di halaman masuk, sampai Admin mengunggah pengganti.
 - **Do** tulis tanggal seperti 4 Juni 2026 dan jam seperti 10.00.
-- **Do** tampilkan tabel absensi dan rekap dari data sekolah. Jika unduhan belum ada, katakan unduhan laporan belum tersedia.
+- **Do** tampilkan tabel absensi dan rekap dari data sekolah. Unduhan memakai filter yang sedang dipilih dan seluruh baris hasil filter.
 
 ### Don't:
 

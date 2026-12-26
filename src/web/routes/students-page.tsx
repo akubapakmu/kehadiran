@@ -15,6 +15,7 @@ import {
   Search01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { LIST_LIMIT_ALL } from "@shared/exports";
 import {
   type ClassSummary,
   type SortDirection,
@@ -37,11 +38,19 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiClient, readApiErrorMessage } from "@/lib/api";
 import type { MePayload } from "@/lib/auth";
+import { slugifyExportPart } from "@/lib/export-download";
+import {
+  buildClassesPdfBlob,
+  buildStudentsPdfBlob,
+  loadLandscapeLogoDataUrl,
+} from "@/lib/report-pdf";
 import {
   downloadStudentQrPdfSheet,
   downloadStudentQrPngOrZip,
   type QrCardSchoolIdentity,
 } from "@/lib/student-qr-cards";
+import { completeStaffDownload } from "./reports/complete-staff-download";
+import { formatGeneratedAtLabel } from "./reports/format";
 import { ClassesDialog } from "./students/classes-dialog";
 import { ImportXlsxDialog } from "./students/import-xlsx-dialog";
 import { DeleteStudentDialog, MoveStudentsDialog, QrCardsDialog } from "./students/student-dialogs";
@@ -58,6 +67,57 @@ const SORTABLE_COLUMN_LABELS: Record<StudentSortField, string> = {
 
 const EMPTY_CLASSES: ClassSummary[] = [];
 const EMPTY_STUDENTS: StudentRecord[] = [];
+const EXPORT_PAGE_GUARD = 200;
+
+async function fetchAllStudentsForExport(query: {
+  q?: string;
+  classId?: string;
+  active: StudentActiveFilter;
+  sort: StudentSortField;
+  dir: SortDirection;
+}): Promise<StudentListResponse> {
+  const loadPage = async (cursor?: string) => {
+    const response = await apiClient.api.students.$get({
+      query: {
+        ...(query.q ? { q: query.q } : {}),
+        ...(query.classId ? { classId: query.classId } : {}),
+        active: query.active,
+        sort: query.sort,
+        dir: query.dir,
+        limit: LIST_LIMIT_ALL,
+        ...(cursor ? { cursor } : {}),
+      },
+    });
+    if (!response.ok) {
+      throw new Error(
+        await readApiErrorMessage(response, "Daftar siswa gagal dimuat untuk diunduh."),
+      );
+    }
+    return (await response.json()) as StudentListResponse;
+  };
+
+  const first = await loadPage();
+  if (!first.nextCursor) {
+    return first;
+  }
+
+  const students = [...first.students];
+  let cursor: string | null = first.nextCursor;
+  for (let pageGuard = 0; pageGuard < EXPORT_PAGE_GUARD && cursor; pageGuard += 1) {
+    const page = await loadPage(cursor);
+    students.push(...page.students);
+    cursor = page.nextCursor;
+  }
+  if (cursor) {
+    throw new Error("Daftar siswa terlalu panjang untuk diunduh sekaligus. Persempit filter.");
+  }
+  return {
+    ...first,
+    students,
+    nextCursor: null,
+    filteredCount: Math.max(first.filteredCount, students.length),
+  };
+}
 
 export function StudentsPage({ session }: { session: MePayload }) {
   const queryClient = useQueryClient();
@@ -84,6 +144,7 @@ export function StudentsPage({ session }: { session: MePayload }) {
   const [qrDialogOpen, setQrDialogOpen] = useState(false);
   const [downloadingSingleId, setDownloadingSingleId] = useState<string | null>(null);
   const [bulkQrBusy, setBulkQrBusy] = useState<"pdf" | "png" | null>(null);
+  const [listExportBusy, setListExportBusy] = useState<"students" | "classes" | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -315,6 +376,95 @@ export function StudentsPage({ session }: { session: MePayload }) {
     }
   };
 
+  const handleDownloadStudentsPdf = async () => {
+    setListExportBusy("students");
+    try {
+      const [list, logoDataUrl] = await Promise.all([
+        fetchAllStudentsForExport({
+          ...(debouncedQuery ? { q: debouncedQuery } : {}),
+          ...(classFilter !== "all" ? { classId: classFilter } : {}),
+          active: activeFilter,
+          sort: sortField,
+          dir: sortDir,
+        }),
+        loadLandscapeLogoDataUrl(session.school.logoLandscapeKey),
+      ]);
+      const classLabel =
+        classFilter === "all"
+          ? "Semua kelas"
+          : `Kelas ${classes.find((item) => item.id === classFilter)?.name ?? classFilter}`;
+      const activeLabel =
+        activeFilter === "active"
+          ? "Aktif"
+          : activeFilter === "inactive"
+            ? "Nonaktif"
+            : "Semua status";
+      const filterParts = [classLabel, activeLabel];
+      if (debouncedQuery) {
+        filterParts.push(`Pencarian ${debouncedQuery}`);
+      }
+      const blob = await buildStudentsPdfBlob({
+        schoolName: session.school.schoolName,
+        academicYear: list.academicYear,
+        generatedAtLabel: formatGeneratedAtLabel(session.school.timezone),
+        logoDataUrl,
+        scopeLabel: filterParts.join(" · "),
+        rows: list.students,
+      });
+      const classSlug =
+        classFilter === "all"
+          ? "semua-kelas"
+          : slugifyExportPart(classes.find((item) => item.id === classFilter)?.name ?? classFilter);
+      const filename = `daftar-siswa-${classSlug || "kelas"}.pdf`;
+      await completeStaffDownload({
+        blob,
+        filename,
+        archive: {
+          kind: "students_pdf",
+          filename,
+          ...(classFilter !== "all" ? { classId: classFilter } : {}),
+        },
+        successMessage: "PDF daftar siswa sudah diunduh.",
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "PDF daftar siswa gagal disusun. Coba lagi.",
+      );
+    } finally {
+      setListExportBusy(null);
+    }
+  };
+
+  const handleDownloadClassesPdf = async () => {
+    setListExportBusy("classes");
+    try {
+      const logoDataUrl = await loadLandscapeLogoDataUrl(session.school.logoLandscapeKey);
+      const blob = await buildClassesPdfBlob({
+        schoolName: session.school.schoolName,
+        academicYear,
+        generatedAtLabel: formatGeneratedAtLabel(session.school.timezone),
+        logoDataUrl,
+        rows: classes,
+      });
+      const filename = "daftar-kelas.pdf";
+      await completeStaffDownload({
+        blob,
+        filename,
+        archive: {
+          kind: "classes_pdf",
+          filename,
+        },
+        successMessage: "PDF daftar kelas sudah diunduh.",
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "PDF daftar kelas gagal disusun. Coba lagi.",
+      );
+    } finally {
+      setListExportBusy(null);
+    }
+  };
+
   const columns = useMemo(
     () =>
       columnHelper.columns([
@@ -521,6 +671,28 @@ export function StudentsPage({ session }: { session: MePayload }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            disabled={listExportBusy !== null}
+            onClick={() => void handleDownloadStudentsPdf()}
+          >
+            <HugeiconsIcon icon={PrinterIcon} size={16} strokeWidth={2} aria-hidden="true" />
+            {listExportBusy === "students" ? "Menyusun PDF…" : "Unduh PDF daftar siswa"}
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            disabled={listExportBusy !== null || classesQuery.isPending}
+            onClick={() => void handleDownloadClassesPdf()}
+          >
+            <HugeiconsIcon icon={Download01Icon} size={16} strokeWidth={2} aria-hidden="true" />
+            {listExportBusy === "classes" ? "Menyusun PDF…" : "Unduh PDF daftar kelas"}
+          </Button>
+
           <Button
             type="button"
             variant="outline"
