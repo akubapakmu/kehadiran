@@ -1,6 +1,7 @@
 import { NisnSchema } from "@shared/domain";
 import type { StudentListResponse, StudentRecord } from "@shared/students";
 import { apiClient, readApiErrorMessage } from "@/lib/api";
+import { DEFAULT_SQUARE_LOGO_SRC } from "@/lib/brand-assets";
 
 export const QR_CARD_WIDTH_MM = 85.6;
 export const QR_CARD_HEIGHT_MM = 54;
@@ -207,13 +208,17 @@ async function resolveLogoCanvasDataUrl(
   logoSquareKey: string | null,
   onDarkHeader: boolean,
 ): Promise<{ image: HTMLImageElement | null; dataUrl: string }> {
-  const logoUrl = getSchoolAssetUrl(logoSquareKey);
+  const logoUrl = getSchoolAssetUrl(logoSquareKey) ?? DEFAULT_SQUARE_LOGO_SRC;
   let loadedLogo: HTMLImageElement | null = null;
-  if (logoUrl) {
-    try {
-      loadedLogo = await loadImageElement(logoUrl);
-    } catch {
-      loadedLogo = null;
+  try {
+    loadedLogo = await loadImageElement(logoUrl);
+  } catch {
+    if (logoUrl !== DEFAULT_SQUARE_LOGO_SRC) {
+      try {
+        loadedLogo = await loadImageElement(DEFAULT_SQUARE_LOGO_SRC);
+      } catch {
+        loadedLogo = null;
+      }
     }
   }
 

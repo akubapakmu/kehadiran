@@ -113,3 +113,9 @@ Percobaan terakhir ke Google OAuth dan Firestore mendapat 403 dari proxy. Permin
 
 - `.agents/skills/impeccable/scripts/impeccable doctor --json`: **`findings: []` (0 temuan / tidak ada drift)** setelah hook desain dipasang melalui `impeccable hooks on`.
 - Memasang seluruh 16 skill dari `https://github.com/paralect/saas-skills` (commit `33aea9c781ed0fb58276d6d03c1ca017dac58ec5`, beserta berkas `LICENSE` MIT di tiap folder skill) ke dalam `.agents/skills/` dan menambahkan direktori keluaran `out/` ke `.gitignore` (D-38).
+
+## Node.js 26, action CI Node 24, dan lambang persegi SMP 1 Dawe
+
+- Workflow `.github/workflows/ci.yml` dan `.github/workflows/deploy.yml` memakai `actions/checkout@v7`, `pnpm/action-setup@v6`, `actions/setup-node@v7`, dan `node-version: "26"` (D-39). `package.json` `engines.node` menjadi `>=26.0.0`, plus `.nvmrc` `26`.
+- Berkas asli lambang persegi disimpan di `public/brand/logo-smp-1-dawe-square.jpg`. `BrandMark`, favicon `/favicon.png`, apple-touch-icon, dan fallback kartu QR memakai aset itu bila `logoSquareKey` R2 kosong.
+- Logo landscape PRIMA belum dikirim, sehingga ABS-11 tetap berjalan.
