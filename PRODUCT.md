@@ -12,19 +12,19 @@ Staf SMP Negeri 1 Dawe Kudus. Siswa tidak punya akun dan tidak membuka aplikasi.
 
 - Guru piket memindai QR kedatangan di koridor sekolah yang terang, sering di HP, kadang di laptop.
 - Wali kelas melihat kehadiran kelasnya dan mengoreksi catatan yang sudah ada dengan alasan wajib.
-- TU mencari dan merawat data siswa di laptop. TU juga melihat absensi dan rekap, tanpa mengoreksi.
-- Kepala sekolah melihat rekap kehadiran. Ekspor laporan belum tersedia.
+- TU mencari dan merawat data siswa di laptop. TU juga melihat absensi dan rekap, tanpa mengoreksi. TU dapat mengunduh Excel, PDF, flyer JPG, serta PDF daftar siswa dan daftar kelas.
+- Kepala sekolah melihat rekap kehadiran. Kepala sekolah dapat mengunduh Excel, PDF rekap, dan flyer JPG.
 - Admin mengatur sekolah, hari libur, logo, dan akun staf di laptop. Admin juga dapat mengoreksi catatan semua kelas.
 
 Satu staf boleh memegang beberapa peran sekaligus.
 
-Sesi ini tidak diwawancarai langsung. Peran, tugas, dan batasan di atas diambil dari keputusan D-01 hingga D-41 dan dari brief perombakan UI. Adegan pemakaian (koridor terang, HP guru piket, laptop TU atau admin) diambil dari brief itu dan ditandai sebagai inferensi.
+Sesi ini tidak diwawancarai langsung. Peran, tugas, dan batasan di atas diambil dari keputusan D-01 hingga D-51 dan dari brief perombakan UI. Adegan pemakaian (koridor terang, HP guru piket, laptop TU atau admin) diambil dari brief itu dan ditandai sebagai inferensi.
 
 ## Product Purpose
 
 PRIMA Absensi mencatat kedatangan siswa. Guru piket memindai QR yang hanya berisi NISN, atau memasukkan NISN secara manual dengan alasan jika kamera gagal atau kartu tertinggal. Sistem menyimpan satu catatan per siswa per hari sekolah. Tepat pada jam batas tetap Hadir. Setelah jam batas, status Terlambat. Hari libur menolak pencatatan.
 
-Keberhasilan: guru piket bisa mencatat siswa berikutnya tanpa kehilangan nama, kelas, dan status di layar. TU bisa menemukan dan merawat data siswa. Admin bisa menjaga pengaturan sekolah.
+Keberhasilan: guru piket bisa mencatat siswa berikutnya tanpa kehilangan nama, kelas, dan status di layar. Wali kelas bisa melihat dan mengoreksi catatan kelasnya. TU dan kepala sekolah bisa membaca rekap dan mengunduh berkas yang diizinkan. Admin bisa menjaga pengaturan sekolah.
 
 ## Positioning
 
@@ -42,9 +42,9 @@ Satu sekolah, lima peran staf, QR NISN, dan satu catatan kedatangan per hari. Si
 
 ## Capabilities and Constraints
 
-Yang sudah ada: masuk, bootstrap, shell, beranda, pindai, data siswa, administrasi, tabel absensi kelas, koreksi wali kelas, rekap kehadiran, serta unduhan Excel, PDF, dan flyer JPG.
+Yang sudah ada: masuk, bootstrap, shell, beranda, pindai, data siswa, administrasi, tabel absensi kelas, koreksi catatan dengan alasan wajib, rekap kehadiran, serta unduhan Excel, PDF, dan flyer JPG. Laporan kelas PDF, daftar siswa PDF, dan daftar kelas PDF juga sudah bisa diunduh sesuai peran.
 
-Yang belum ada dan tidak boleh ditampilkan seolah sudah jalan: uji lapangan kamera laptop dan HP, serta pemeriksaan hasil cetak di sekolah.
+Yang belum ada dan tidak boleh ditampilkan seolah sudah jalan: uji lapangan kamera laptop dan HP, pemeriksaan hasil cetak di sekolah, serta cadangan berkala ke R2.
 
 Batasan teknis yang harus tetap: React + Hono, kontrak API, RBAC, aturan absensi, impor XLSX, kartu QR, perilaku pemindai. Lambang persegi `public/brand/logo-smp-1-dawe-square.jpg` adalah merek sekolah, favicon, cadangan BrandMark, dan cadangan kartu QR. Logo landscape PRIMA ada di `public/brand/logo-prima-landscape.png` dan dipakai di halaman masuk. Jangan membuat tiruannya.
 

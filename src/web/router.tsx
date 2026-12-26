@@ -17,7 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { hasAnyRole, type MePayload, meQueryOptions } from "@/lib/auth";
 import { AdminPage } from "@/routes/admin-page";
 import { AttendancePage } from "@/routes/attendance-page";
-import { ChangelogCoverPage } from "@/routes/changelog-cover-page";
+import { AbsensiRekapCoverPage, ChangelogCoverPage } from "@/routes/changelog-cover-page";
 import { HomePage } from "@/routes/home-page";
 import { LoginPage } from "@/routes/login-page";
 import { OgLoginPage } from "@/routes/og-login-page";
@@ -122,6 +122,12 @@ const changelogCoverRoute = createRoute({
   component: ChangelogCoverPage,
 });
 
+const absensiRekapCoverRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/cover/absensi-rekap-ekspor",
+  component: AbsensiRekapCoverPage,
+});
+
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
@@ -182,6 +188,7 @@ const routeTree = rootRoute.addChildren([
   loginRoute,
   ogLoginRoute,
   changelogCoverRoute,
+  absensiRekapCoverRoute,
   homeRoute,
   scanRoute,
   attendanceRoute,
