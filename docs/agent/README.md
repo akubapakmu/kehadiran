@@ -9,4 +9,4 @@
 
 Pakai dokumen progres untuk mencatat hasil pemeriksaan aktual. Pakai dokumen keputusan untuk mencatat pilihan pengguna beserta pengaruhnya. Keputusan teknis yang masih berupa usulan tetap terbuka untuk dibahas.
 
-Saat merancang atau meninjau antarmuka, gunakan Impeccable dari direktori skill repo. Untuk fitur kamera, uji izin perangkat, perangkat tanpa kamera, jaringan putus, dan pemindaian ganda.
+Saat merancang atau meninjau antarmuka, gunakan Impeccable dari direktori skill repo. Tulis dan tinjau teks antarmuka dengan skill di `.agents/skills/bahasa-indonesia-plain/SKILL.md`, dan sapa staf dengan "Anda". Saat membutuhkan ilustrasi keadaan kosong, adegan masuk, atau lapisan visual kartu bagikan, gunakan agen di `.agents/illustration/`. Untuk fitur kamera, uji izin perangkat, perangkat tanpa kamera, jaringan putus, dan pemindaian ganda.
