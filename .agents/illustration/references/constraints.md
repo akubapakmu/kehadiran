@@ -14,7 +14,7 @@
 
 ## Kejujuran
 
-- Gambar tidak boleh menampilkan fitur yang belum ada, termasuk koreksi wali kelas dan ekspor rekap.
+- Gambar tidak boleh menampilkan fitur yang belum ada. Pemulihan cadangan belum tersedia.
 - Gambar tidak boleh memuat angka kehadiran.
 - Hasil model yang berisi tulisan biasanya salah eja. Tolak gambar yang memuat teks.
 

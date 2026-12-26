@@ -1,6 +1,10 @@
-# Prompt perombakan UI
+# Arsip prompt perombakan UI
 
-Tempel seluruh blok di bawah ke sesi baru. Prompt ini merombak tampilan repo mengikuti skill di `.agents/skills/`, skill bahasa di `.agents/skills/bahasa-indonesia-plain/SKILL.md`, dan agen ilustrasi di `.agents/illustration/`.
+Prompt ini dipakai pada sesi perombakan tampilan Gerbang pagi. Pekerjaan itu sudah masuk `main`. Jangan menempel blok ini ke sesi baru.
+
+Isi di bawah dipertahankan sebagai catatan sejarah. Beberapa syarat di dalamnya sudah usang: logo landscape PRIMA sudah ada, absensi kelas, rekap, dan unduhan sudah jalan, dan `PRODUCT.md` serta `DESIGN.md` sudah ditulis.
+
+Untuk pekerjaan berikutnya, mulai dari [Konteks](../CONTEXT.md) dan [Daftar tugas](../TASKS.md).
 
 ```text
 You are implementing a full visual and product-surface overhaul of the school attendance app in this repository.

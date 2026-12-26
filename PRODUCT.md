@@ -18,7 +18,7 @@ Staf SMP Negeri 1 Dawe Kudus. Siswa tidak punya akun dan tidak membuka aplikasi.
 
 Satu staf boleh memegang beberapa peran sekaligus.
 
-Sesi ini tidak diwawancarai langsung. Peran, tugas, dan batasan di atas diambil dari keputusan D-01 hingga D-53 dan dari brief perombakan UI. Adegan pemakaian (koridor terang, HP guru piket, laptop TU atau admin) diambil dari brief itu dan ditandai sebagai inferensi.
+Peran, tugas, dan batasan di atas diambil dari keputusan D-01 hingga D-53. Adegan pemakaian (koridor terang, HP guru piket, laptop TU atau admin) diambil dari brief perombakan UI dan ditandai sebagai inferensi.
 
 ## Product Purpose
 
@@ -44,7 +44,7 @@ Satu sekolah, lima peran staf, QR NISN, dan satu catatan kedatangan per hari. Si
 
 Yang sudah ada: masuk, bootstrap, shell, beranda, pindai, data siswa, administrasi, tabel absensi kelas, koreksi catatan dengan alasan wajib, rekap kehadiran, serta unduhan Excel, PDF, dan flyer JPG. Laporan kelas PDF, daftar siswa PDF, dan daftar kelas PDF juga sudah bisa diunduh sesuai peran. Admin dapat membuat cadangan data, melihat daftar cadangan, dan mengunduh berkas. Sistem membuat cadangan harian dan menyimpan cadangan 3 tahun.
 
-Yang belum ada dan tidak boleh ditampilkan seolah sudah jalan: uji lapangan kamera laptop dan HP, pemeriksaan hasil cetak di sekolah, serta pemulihan data dari cadangan.
+Yang belum ada dan tidak boleh ditampilkan seolah sudah jalan: uji lapangan kamera laptop dan HP, pemeriksaan hasil cetak di sekolah, serta pemulihan data dari cadangan. Daftar lengkap ada di `docs/agent/TASKS.md`.
 
 Batasan teknis yang harus tetap: React + Hono, kontrak API, RBAC, aturan absensi, impor XLSX, kartu QR, perilaku pemindai. Lambang persegi `public/brand/logo-smp-1-dawe-square.jpg` adalah merek sekolah, favicon, cadangan BrandMark, dan cadangan kartu QR. Logo landscape PRIMA ada di `public/brand/logo-prima-landscape.png` dan dipakai di halaman masuk. Jangan membuat tiruannya.
 

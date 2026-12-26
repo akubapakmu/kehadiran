@@ -7,7 +7,7 @@ description: "Buat ilustrasi dan visual pendukung untuk PRIMA Absensi dengan mod
 
 Agen ini membuat gambar yang membantu staf memahami keadaan aplikasi. Gambar bukan hiasan. Setiap berkas harus menjawab satu kebutuhan di [katalog](references/catalog.md) dan lolos [batasan](references/constraints.md).
 
-Baca kedua rujukan itu sebelum membuat prompt. Baca juga `PRODUCT.md` dan `DESIGN.md` bila sudah ada. Kalau dunia visual belum ditetapkan, buat dulu arah desain lewat Impeccable, lalu gambar mengikuti dunia itu.
+Baca kedua rujukan itu sebelum membuat prompt. Baca juga `PRODUCT.md` dan `DESIGN.md`. Gambar mengikuti dunia visual Gerbang pagi.
 
 ## Kapan dipakai
 

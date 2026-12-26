@@ -7,6 +7,6 @@
 5. Koordinator meninjau perubahan, menyatukan hasil, dan menjalankan pemeriksaan yang mewakili alur pengguna. Tulis keputusan yang disepakati dan perbarui [Progres](PROGRESS.md).
 6. Sebelum menutup sesi, simpan tugas aktif, pertanyaan terbuka, dan konteks yang diperlukan oleh sesi berikutnya. Jika keputusan masih terbuka, lanjutkan pekerjaan yang dapat dikerjakan secara mandiri.
 
-Pakai dokumen progres untuk mencatat hasil pemeriksaan aktual. Pakai dokumen keputusan untuk mencatat pilihan pengguna beserta pengaruhnya. Keputusan teknis yang masih berupa usulan tetap terbuka untuk dibahas.
+Pakai dokumen progres untuk mencatat hasil pemeriksaan aktual. Pakai dokumen keputusan untuk mencatat pilihan pengguna beserta pengaruhnya. Sisa pekerjaan yang menunggu lingkungan atau keputusan ada di [Daftar tugas](TASKS.md).
 
 Saat merancang atau meninjau antarmuka, gunakan Impeccable dari direktori skill repo. Tulis dan tinjau teks antarmuka dengan skill di `.agents/skills/bahasa-indonesia-plain/SKILL.md`, dan sapa staf dengan "Anda". Saat membutuhkan ilustrasi keadaan kosong, adegan masuk, atau lapisan visual kartu bagikan, gunakan agen di `.agents/illustration/`. Untuk fitur kamera, uji izin perangkat, perangkat tanpa kamera, jaringan putus, dan pemindaian ganda.
