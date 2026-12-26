@@ -5,6 +5,7 @@ import {
   ArrowUp01Icon,
   ArrowUpDownIcon,
   Edit02Icon,
+  PrinterIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -18,6 +19,7 @@ import type { SortDirection } from "@shared/students";
 import { useQuery } from "@tanstack/react-query";
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
 import { Fragment, useEffect, useId, useMemo, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -29,6 +31,7 @@ import {
   formatAttendanceTime,
   todayDateKeyInTimeZone,
 } from "./attendance/format";
+import { downloadClassReportPdf } from "./attendance/run-class-report-export";
 import { AttendanceStatusBadge } from "./attendance/status-badge";
 
 const attendanceTableFeatures = tableFeatures({});
@@ -76,6 +79,7 @@ export function AttendancePage({ session }: { session: MePayload }) {
     AttendanceListRow,
     { kind: "recorded" }
   > | null>(null);
+  const [exportBusy, setExportBusy] = useState(false);
 
   const currentCursor = cursorStack[cursorStack.length - 1];
   const queryDateKey = dateKey || defaultDateKey;
@@ -367,6 +371,55 @@ export function AttendancePage({ session }: { session: MePayload }) {
           </Button>
         ) : null}
       </search>
+
+      <section aria-labelledby={`${baseId}-export-heading`} className="space-y-3">
+        <div className="space-y-1">
+          <h2 id={`${baseId}-export-heading`} className="text-base font-semibold text-foreground">
+            Unduh laporan
+          </h2>
+          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            PDF memakai tanggal, kelas, status, dan urutan yang sedang dipilih. Semua siswa pada
+            filter ini ikut diunduh, bukan hanya halaman tabel.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11"
+          disabled={exportBusy || listQuery.isPending}
+          onClick={() => {
+            void (async () => {
+              setExportBusy(true);
+              try {
+                const selectedClass = visibleClasses.find((item) => item.classId === classFilter);
+                await downloadClassReportPdf({
+                  session,
+                  dateKey: queryDateKey,
+                  classId: classFilter === "all" ? null : classFilter,
+                  classLabel:
+                    classFilter === "all"
+                      ? "Semua kelas"
+                      : `Kelas ${selectedClass?.className ?? classFilter}`,
+                  status: statusFilter,
+                  sort: sortField,
+                  dir: sortDir,
+                });
+              } catch (error) {
+                toast.error(
+                  error instanceof Error
+                    ? error.message
+                    : "PDF laporan kelas gagal disusun. Coba lagi.",
+                );
+              } finally {
+                setExportBusy(false);
+              }
+            })();
+          }}
+        >
+          <HugeiconsIcon icon={PrinterIcon} size={16} strokeWidth={2} aria-hidden="true" />
+          {exportBusy ? "Menyusun PDF…" : "Unduh PDF laporan kelas"}
+        </Button>
+      </section>
 
       <p role="status" className="sr-only">
         {sortAnnouncement}
