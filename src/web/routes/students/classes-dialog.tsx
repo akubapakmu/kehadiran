@@ -19,6 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { EmptyIllustration } from "@/components/ui/empty-illustration";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiClient, readApiErrorMessage } from "@/lib/api";
@@ -150,7 +151,7 @@ export function ClassesDialog({
     >
       <DialogContent className="w-[min(calc(100dvw-2rem),36rem)]">
         <DialogHeader>
-          <DialogTitle>Kelola Daftar Kelas</DialogTitle>
+          <DialogTitle>Kelola daftar kelas</DialogTitle>
           <DialogDescription>
             Tambah, ubah nama, atau hapus kelas kosong pada tahun ajaran aktif{" "}
             <span className="font-medium tabular-nums text-foreground">{academicYear}</span>.
@@ -202,7 +203,7 @@ export function ClassesDialog({
           </div>
           <Button type="submit" className="min-h-11" disabled={createMutation.isPending}>
             <HugeiconsIcon icon={PlusSignIcon} size={16} strokeWidth={2} aria-hidden="true" />
-            {createMutation.isPending ? "Menambahkan…" : "Tambah Kelas"}
+            {createMutation.isPending ? "Menambahkan…" : "Tambah kelas"}
           </Button>
         </form>
 
@@ -214,8 +215,13 @@ export function ClassesDialog({
 
           {classes.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
-              Belum ada kelas pada tahun ajaran {academicYear}. Tambahkan kelas di atas atau impor
-              data siswa dari berkas XLSX untuk membuat kelas secara otomatis.
+              <EmptyIllustration
+                src="/illustrations/empty-classes.png"
+                alt="Papan nama kelas yang masih kosong."
+                className="mb-4 max-w-[12rem]"
+              />
+              Belum ada kelas pada tahun ajaran {academicYear}. Tambah kelas di atas, atau impor
+              data siswa dari berkas Excel.
             </div>
           ) : (
             <ul className="m-0 max-h-80 list-none divide-y divide-border overflow-y-auto rounded-xl border border-border p-0">

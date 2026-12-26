@@ -65,7 +65,7 @@ export function RecentScansList({ entries, className }: RecentScansListProps) {
       <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
         <div className="space-y-0.5">
           <h2 id={headingId} className="text-lg font-semibold tracking-tight text-foreground">
-            Pemindaian Terbaru Hari Ini
+            Pemindaian terbaru hari ini
           </h2>
           <p className="text-xs text-muted-foreground">
             Menampilkan hingga <span className="tabular-nums">20</span> catatan kedatangan terbaru.
@@ -79,8 +79,7 @@ export function RecentScansList({ entries, className }: RecentScansListProps) {
       {entries.length === 0 ? (
         <div className="px-5 py-8 text-center">
           <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Belum ada kedatangan siswa yang tercatat hari ini. Mulai kamera pemindai QR atau simpan
-            lewat formulir Catat Manual NISN untuk memulai pencatatan.
+            Belum ada kedatangan hari ini. Mulai kamera, atau catat NISN secara manual.
           </p>
         </div>
       ) : (
@@ -127,7 +126,7 @@ export function RecentScansList({ entries, className }: RecentScansListProps) {
                         <>
                           <span aria-hidden="true">·</span>
                           <span className="font-semibold tabular-nums text-foreground">
-                            {entry.arrivalTime}
+                            {entry.arrivalTime.replace(":", ".")}
                           </span>
                         </>
                       )}

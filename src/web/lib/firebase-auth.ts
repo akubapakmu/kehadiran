@@ -14,11 +14,11 @@ function mapFirebaseError(error: unknown): string {
     case "auth/popup-blocked":
       return "Browser memblokir jendela pop-up Google. Izinkan pop-up untuk situs ini lalu coba lagi.";
     case "auth/unauthorized-domain":
-      return "Domain situs ini belum terdaftar pada Authorized Domains di Firebase Console.";
+      return "Alamat situs ini belum diizinkan untuk masuk dengan Google. Minta admin memeriksa pengaturan masuk.";
     case "auth/network-request-failed":
       return "Koneksi jaringan gagal saat menghubungi layanan Google. Periksa internet Anda.";
     case "auth/operation-not-allowed":
-      return "Metode masuk Google belum diaktifkan pada proyek Firebase sekolah.";
+      return "Masuk dengan Google belum diaktifkan. Pakai username dan kata sandi, atau minta admin mengaktifkannya.";
     default:
       return "Gagal masuk menggunakan akun Google. Silakan coba kembali.";
   }
@@ -27,7 +27,7 @@ function mapFirebaseError(error: unknown): string {
 async function getFirebaseAuthInstance() {
   if (!isGoogleAuthConfigured) {
     throw new Error(
-      "Konfigurasi Google Sign-In browser (VITE_FIREBASE_*) belum lengkap pada lingkungan ini.",
+      "Masuk dengan Google belum siap di lingkungan ini. Pakai username dan kata sandi.",
     );
   }
 

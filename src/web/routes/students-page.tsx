@@ -31,6 +31,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { EmptyIllustration } from "@/components/ui/empty-illustration";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -50,7 +51,7 @@ const studentTableFeatures = tableFeatures({});
 const columnHelper = createColumnHelper<typeof studentTableFeatures, StudentRecord>();
 
 const SORTABLE_COLUMN_LABELS: Record<StudentSortField, string> = {
-  name: "Nama Siswa",
+  name: "Nama siswa",
   nisn: "NISN",
   className: "Kelas",
 };
@@ -345,7 +346,7 @@ export function StudentsPage({ session }: { session: MePayload }) {
         }),
         columnHelper.accessor("name", {
           id: "name",
-          header: "Nama Siswa",
+          header: "Nama siswa",
           cell: ({ row }) => {
             const student = row.original;
             return (
@@ -366,7 +367,7 @@ export function StudentsPage({ session }: { session: MePayload }) {
         }),
         columnHelper.accessor("nisn", {
           id: "nisn",
-          header: "NISN & NIS",
+          header: "NISN dan NIS",
           cell: ({ row }) => {
             const student = row.original;
             return (
@@ -392,7 +393,7 @@ export function StudentsPage({ session }: { session: MePayload }) {
         }),
         columnHelper.display({
           id: "status",
-          header: "Status & Riwayat",
+          header: "Status dan riwayat",
           cell: ({ row }) => {
             const student = row.original;
             return (
@@ -509,7 +510,7 @@ export function StudentsPage({ session }: { session: MePayload }) {
       <header className="flex flex-col gap-4 border-b border-border pb-6 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Data Siswa & Kelas
+            Data siswa
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
             Tahun ajaran aktif{" "}
@@ -526,7 +527,7 @@ export function StudentsPage({ session }: { session: MePayload }) {
             className="min-h-11"
             onClick={() => setClassesDialogOpen(true)}
           >
-            Kelola Kelas
+            Kelola kelas
           </Button>
 
           <Button
@@ -552,7 +553,7 @@ export function StudentsPage({ session }: { session: MePayload }) {
               strokeWidth={2}
               aria-hidden="true"
             />
-            Impor XLSX
+            Impor Excel
           </Button>
 
           <Button
@@ -564,7 +565,7 @@ export function StudentsPage({ session }: { session: MePayload }) {
             }}
           >
             <HugeiconsIcon icon={PlusSignIcon} size={16} strokeWidth={2} aria-hidden="true" />
-            Tambah Siswa
+            Tambah siswa
           </Button>
         </div>
       </header>
@@ -572,15 +573,22 @@ export function StudentsPage({ session }: { session: MePayload }) {
       {classesQuery.isPending ? (
         <Skeleton className="h-12 w-full rounded-xl" />
       ) : classes.length === 0 ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-0.5">
-            <h2 className="text-base font-semibold text-foreground">
-              Belum ada kelas pada tahun ajaran {academicYear}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Tambahkan kelas secara manual atau unggah templat XLSX siswa untuk membuat daftar
-              kelas beserta siswa sekaligus.
-            </p>
+        <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <EmptyIllustration
+              src="/illustrations/empty-classes.png"
+              alt="Papan nama kelas yang masih kosong."
+              className="max-w-[10rem] sm:max-w-[12rem]"
+            />
+            <div className="space-y-0.5">
+              <h2 className="text-base font-semibold text-foreground">
+                Belum ada kelas pada tahun ajaran {academicYear}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Tambah kelas secara manual, atau unggah templat Excel siswa untuk membuat kelas dan
+                siswa sekaligus.
+              </p>
+            </div>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -589,7 +597,7 @@ export function StudentsPage({ session }: { session: MePayload }) {
               className="min-h-11"
               onClick={() => setClassesDialogOpen(true)}
             >
-              Tambah Kelas
+              Tambah kelas
             </Button>
             <Button type="button" className="min-h-11" onClick={() => setImportDialogOpen(true)}>
               <HugeiconsIcon
@@ -598,7 +606,7 @@ export function StudentsPage({ session }: { session: MePayload }) {
                 strokeWidth={2}
                 aria-hidden="true"
               />
-              Impor dari XLSX
+              Impor dari Excel
             </Button>
           </div>
         </div>
@@ -794,7 +802,7 @@ export function StudentsPage({ session }: { session: MePayload }) {
                   strokeWidth={2}
                   aria-hidden="true"
                 />
-                Pindah Kelas
+                Pindah kelas
               </Button>
 
               <Button
@@ -806,7 +814,7 @@ export function StudentsPage({ session }: { session: MePayload }) {
                 onClick={() => void handleBulkQrDownload("pdf")}
               >
                 <HugeiconsIcon icon={PrinterIcon} size={14} strokeWidth={2} aria-hidden="true" />
-                {bulkQrBusy === "pdf" ? "Menyusun PDF…" : "PDF Kartu QR (A4)"}
+                {bulkQrBusy === "pdf" ? "Menyusun PDF…" : "Unduh PDF kartu QR"}
               </Button>
 
               <Button
@@ -950,9 +958,20 @@ export function StudentsPage({ session }: { session: MePayload }) {
                       colSpan={6}
                       className="px-4 py-12 text-center text-sm text-muted-foreground"
                     >
-                      {hasActiveFilters
-                        ? "Tidak ada data siswa yang cocok dengan pencarian atau filter saat ini."
-                        : "Belum ada data siswa terdaftar pada tahun ajaran ini. Gunakan tombol Tambah Siswa atau Impor XLSX untuk memulai."}
+                      {hasActiveFilters ? (
+                        "Tidak ada siswa yang cocok dengan pencarian atau filter ini. Ubah kata kunci, atau kosongkan filter."
+                      ) : (
+                        <div className="mx-auto flex max-w-md flex-col items-center gap-4">
+                          <EmptyIllustration
+                            src="/illustrations/empty-students.png"
+                            alt="Map kelas dan lembar kertas kosong di meja TU."
+                          />
+                          <p>
+                            Belum ada siswa pada tahun ajaran ini. Tambah siswa atau impor dari
+                            Excel untuk mulai.
+                          </p>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ) : (

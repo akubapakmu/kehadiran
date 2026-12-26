@@ -20,7 +20,7 @@ export const ATTENDANCE_STATUS_LABELS: Record<AttendanceStatus, string> = {
 export const ATTENDANCE_SOURCE_LABELS: Record<AttendanceSource, string> = {
   qr_scan: "Pindai QR",
   manual: "Manual NISN",
-  correction: "Koreksi Wali Kelas",
+  correction: "Koreksi wali kelas",
 };
 
 export const AttendanceEntryRecordSchema = z.object({

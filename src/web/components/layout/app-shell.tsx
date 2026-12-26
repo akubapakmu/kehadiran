@@ -41,11 +41,11 @@ const NAV_ITEMS: readonly NavItem[] = [
   { to: "/scan", label: "Pindai QR", icon: QrCodeIcon, roles: ["duty_teacher", "admin"] },
   {
     to: "/attendance",
-    label: "Absensi Kelas",
+    label: "Absensi kelas",
     icon: CheckListIcon,
     roles: ["homeroom_teacher", "tu", "headmaster", "admin"],
   },
-  { to: "/students", label: "Data Siswa", icon: FileSpreadsheetIcon, roles: ["tu", "admin"] },
+  { to: "/students", label: "Data siswa", icon: FileSpreadsheetIcon, roles: ["tu", "admin"] },
   {
     to: "/reports",
     label: "Rekap",
@@ -76,12 +76,13 @@ function SidebarContent({
   onNavigate?: () => void;
 }) {
   return (
-    <div className="flex h-full flex-col">
-      <div className="border-b border-border px-4 py-4">
+    <div className="flex h-full flex-col bg-primary text-primary-foreground">
+      <div className="border-b border-white/15 px-4 py-4">
         <BrandMark
           schoolName={session.school.schoolName}
           logoSquareKey={session.school.logoSquareKey}
           logoLandscapeKey={session.school.logoLandscapeKey}
+          tone="on-primary"
         />
       </div>
 
@@ -96,10 +97,10 @@ function SidebarContent({
                   aria-current={isActive ? "page" : undefined}
                   onClick={onNavigate}
                   className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white",
                     isActive
-                      ? "bg-primary text-primary-foreground"
-                      : "text-foreground/85 hover:bg-muted hover:text-foreground",
+                      ? "bg-surface text-primary"
+                      : "text-white/90 hover:bg-white/10 hover:text-white",
                   )}
                 >
                   <HugeiconsIcon
@@ -117,29 +118,33 @@ function SidebarContent({
         </ul>
       </nav>
 
-      <div className="border-t border-border bg-surface/70 p-4">
+      <div className="border-t border-white/15 p-4">
         <div className="space-y-2">
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-foreground">{session.user.name}</p>
-            <p className="truncate text-xs text-muted-foreground">@{session.user.username}</p>
+            <p className="truncate text-sm font-semibold text-white">{session.user.name}</p>
+            <p className="truncate text-xs text-white/75">@{session.user.username}</p>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {session.user.roles.map((role) => (
-              <Badge key={role} variant="default" className="bg-surface text-[11px]">
+              <Badge
+                key={role}
+                variant="default"
+                className="border-white/20 bg-white/10 text-white"
+              >
                 {STAFF_ROLE_LABELS[role]}
               </Badge>
             ))}
           </div>
           {session.user.homeroomClassName && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-white/80">
               Wali kelas aktif:{" "}
-              <span className="font-medium text-foreground">{session.user.homeroomClassName}</span>
+              <span className="font-medium text-white">{session.user.homeroomClassName}</span>
             </p>
           )}
           <Button
             variant="outline"
             size="sm"
-            className="mt-1 w-full justify-center"
+            className="mt-1 w-full justify-center border-white/30 bg-transparent text-white hover:bg-white/10"
             onClick={onLogout}
             disabled={loggingOut}
           >
@@ -169,10 +174,10 @@ export function AppShell({ session, children }: AppShellProps) {
       await Promise.all([logoutStaff(), signOutFirebaseClient()]);
       queryClient.setQueryData(["me"], null);
       queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== "setup-status" });
-      toast.success("Anda telah keluar dari aplikasi.");
+      toast.success("Anda sudah keluar.");
       await navigate({ to: "/login", replace: true });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Gagal keluar dari sesi.");
+      toast.error(error instanceof Error ? error.message : "Gagal keluar. Coba lagi.");
     } finally {
       setLoggingOut(false);
       setDrawerOpen(false);
@@ -180,9 +185,8 @@ export function AppShell({ session, children }: AppShellProps) {
   }
 
   return (
-    <div className="min-h-dvh bg-background text-foreground lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
-      {/* Desktop persistent sidebar */}
-      <aside className="hidden border-r border-border bg-surface-subtle lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
+    <div className="min-h-dvh bg-background text-foreground lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
         <SidebarContent
           session={session}
           visibleNav={visibleNav}
@@ -193,7 +197,6 @@ export function AppShell({ session, children }: AppShellProps) {
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        {/* Mobile sticky header with accessible drawer */}
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-surface px-4 py-3 lg:hidden">
           <BrandMark
             schoolName={session.school.schoolName}
@@ -206,14 +209,18 @@ export function AppShell({ session, children }: AppShellProps) {
                 <HugeiconsIcon icon={Menu01Icon} size={20} strokeWidth={2} aria-hidden="true" />
               </Button>
             </DialogTrigger>
-            <DialogContent side="left" className="p-0" hideCloseButton>
+            <DialogContent side="left" className="bg-primary p-0 text-white" hideCloseButton>
               <DialogTitle className="sr-only">Menu navigasi aplikasi</DialogTitle>
               <DialogDescription className="sr-only">
                 Daftar menu berdasarkan peran staf aktif.
               </DialogDescription>
-              <div className="flex justify-end border-b border-border px-3 py-2">
+              <div className="flex justify-end border-b border-white/15 px-3 py-2">
                 <DialogClose asChild>
-                  <Button variant="ghost" size="sm">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-white hover:bg-white/10 hover:text-white"
+                  >
                     Tutup menu
                   </Button>
                 </DialogClose>

@@ -124,12 +124,12 @@ const CAMERA_ERROR_MESSAGES: Record<CameraErrorCode, Omit<CameraErrorInfo, "code
   INSECURE_CONTEXT: {
     title: "Koneksi halaman belum aman untuk akses kamera",
     recoveryHint:
-      "Buka aplikasi melalui alamat HTTPS resmi sekolah (atau localhost saat pengembangan), atau gunakan formulir Catat Manual NISN.",
+      "Buka aplikasi melalui alamat HTTPS resmi sekolah, atau catat NISN secara manual.",
   },
   UNSUPPORTED_MEDIA: {
     title: "Browser ini tidak mendukung pemindaian kamera",
     recoveryHint:
-      "Gunakan Chrome, Edge, Firefox, atau Safari versi terbaru, atau catat kehadiran lewat formulir Catat Manual NISN.",
+      "Pakai Chrome, Edge, Firefox, atau Safari versi terbaru, atau catat NISN secara manual.",
   },
   PERMISSION_DENIED: {
     title: "Izin akses kamera ditolak",
@@ -139,7 +139,7 @@ const CAMERA_ERROR_MESSAGES: Record<CameraErrorCode, Omit<CameraErrorInfo, "code
   DEVICE_NOT_FOUND: {
     title: "Perangkat kamera tidak ditemukan",
     recoveryHint:
-      "Pastikan kamera terpasang dan aktif pada perangkat ini, atau gunakan formulir Catat Manual NISN.",
+      "Pastikan kamera terpasang dan aktif pada perangkat ini, atau catat NISN secara manual.",
   },
   DEVICE_IN_USE: {
     title: "Kamera sedang dipakai aplikasi lain",
@@ -149,12 +149,12 @@ const CAMERA_ERROR_MESSAGES: Record<CameraErrorCode, Omit<CameraErrorInfo, "code
   DETECTOR_LOAD_FAILED: {
     title: "Modul pembaca kode QR gagal dimuat",
     recoveryHint:
-      "Periksa sambungan internet perangkat lalu coba mulai ulang kamera, atau gunakan formulir Catat Manual NISN.",
+      "Periksa sambungan internet perangkat lalu mulai ulang kamera, atau catat NISN secara manual.",
   },
   UNKNOWN: {
     title: "Kamera tidak dapat dijalankan",
     recoveryHint:
-      "Coba tekan Mulai kamera kembali atau pilih kamera lain. Bila masih terkendala, gunakan formulir Catat Manual NISN.",
+      "Tekan Mulai kamera lagi atau pilih kamera lain. Jika masih gagal, catat NISN secara manual.",
   },
 };
 

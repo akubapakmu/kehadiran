@@ -25,18 +25,21 @@
 }
 
 @theme {
-  --color-background: #f6f8fa;
+  --color-background: #eef3f6;
   --color-surface: #ffffff;
-  --color-surface-subtle: #eef3f7;
+  --color-surface-subtle: #e4edf2;
   --color-foreground: #102432;
-  --color-muted: #e9eff4;
-  --color-muted-foreground: #465d6e;
-  --color-border: #cedbe4;
-  --color-border-strong: #9fb3c4;
+  --color-muted: #d9e4eb;
+  --color-muted-foreground: #3d5566;
+  --color-border: #c5d4de;
+  --color-border-strong: #8aa0b0;
   --color-primary: #14496b;
   --color-primary-hover: #0f3a56;
   --color-primary-foreground: #ffffff;
   --color-ring: #14496b;
+  --color-status-present: #1f7a4d;
+  --color-status-late: #b45309;
+  --color-status-reject: #b42318;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -60,5 +63,21 @@
   ::selection {
     background-color: #14496b;
     color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto;
+  }
+
+  .motion-safe-only {
+    animation: none;
+    transition: none;
   }
 }

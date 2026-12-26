@@ -1,0 +1,10 @@
+{
+  "id": "empty-classes",
+  "promptFile": "out/illustration/prompts/empty-classes.txt",
+  "prompt": "Buat 1 ilustrasi untuk aplikasi absensi sekolah PRIMA Absensi, SMP Negeri 1 Dawe Kudus.\n\nKEBUTUHAN\nempty-classes. Membantu TU memahami bahwa belum ada kelas dan langkah berikutnya adalah menambah kelas.\n\nSUBJEK\nPapan nama kelas kosong di dinding kelas yang terang. Papan tanpa tulisan. Tidak ada orang.\n\nGAYA\nIlustrasi datar yang tenang untuk layar kerja siang hari. Garis jelas, sedikit bayangan, sesuai dunia Gerbang pagi.\n\nWARNA\nLatar terang. Aksen utama navy sekolah sekitar #14496b. Satu aksen saja. Tanpa gradien ungu, tanpa neon, tanpa kisi latar.\n\nKOMPOSISI\n4:3. Subjek di tengah. Sisakan ruang kosong.\n\nTEKS\nJangan tulis kata, huruf, angka, NISN, atau label di dalam gambar.\n\nLARANGAN\nJangan gambar lambang sekolah, logo PRIMA, kode QR yang terbaca, wajah siswa atau guru, seragam yang meniru anak nyata, tangkapan layar aplikasi, atau suasana yang terlihat seperti foto dokumenter.\n\nKELUARAN\nSatu gambar utuh, siap dipotong ke tampilan keadaan kosong 4:3.",
+  "tool": "Grok Image",
+  "date": "2026-12-26",
+  "aspectRatio": "4:3",
+  "acceptedDraft": "out/illustration/drafts/empty-classes/empty-classes-d.png",
+  "surfaces": ["/students empty class banner", "classes dialog empty list"]
+}

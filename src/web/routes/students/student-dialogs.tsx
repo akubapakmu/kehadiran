@@ -74,7 +74,7 @@ export function DeleteStudentDialog({
     <Dialog open={Boolean(student)} onOpenChange={onOpenChange}>
       <DialogContent className="w-[min(calc(100dvw-2rem),30rem)]">
         <DialogHeader>
-          <DialogTitle>Hapus Siswa Permanen?</DialogTitle>
+          <DialogTitle>Hapus siswa secara permanen?</DialogTitle>
           <DialogDescription>
             Tindakan ini menghapus data siswa yang belum pernah memiliki catatan kehadiran serta
             melepaskan indeks NISN agar dapat dipakai kembali.
@@ -124,7 +124,7 @@ export function DeleteStudentDialog({
                 onClick={() => deleteMutation.mutate(student.id)}
               >
                 <HugeiconsIcon icon={Delete02Icon} size={15} strokeWidth={2} aria-hidden="true" />
-                {deleteMutation.isPending ? "Menghapus…" : "Hapus Permanen"}
+                {deleteMutation.isPending ? "Menghapus…" : "Hapus permanen"}
               </Button>
             </div>
           </div>
@@ -204,7 +204,7 @@ export function MoveStudentsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[min(calc(100dvw-2rem),30rem)]">
         <DialogHeader>
-          <DialogTitle>Pindah Kelas Siswa Terpilih</DialogTitle>
+          <DialogTitle>Pindahkan siswa terpilih</DialogTitle>
           <DialogDescription>
             Pindahkan{" "}
             <span className="font-semibold tabular-nums text-foreground">
@@ -269,7 +269,7 @@ export function MoveStudentsDialog({
                 strokeWidth={2}
                 aria-hidden="true"
               />
-              {moveMutation.isPending ? "Memindahkan…" : "Pindahkan Siswa"}
+              {moveMutation.isPending ? "Memindahkan…" : "Pindahkan siswa"}
             </Button>
           </div>
         </form>
@@ -372,7 +372,7 @@ export function QrCardsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[min(calc(100dvw-2rem),34rem)]">
         <DialogHeader>
-          <DialogTitle>Cetak & Unduh Kartu QR Siswa</DialogTitle>
+          <DialogTitle>Cetak dan unduh kartu QR</DialogTitle>
           <DialogDescription>
             Kartu dicetak ukuran standar KTP (<span className="tabular-nums">85,6 x 54 mm</span>)
             memuat lambang sekolah, nama, kelas, NISN, serta kode QR berisi{" "}
@@ -489,7 +489,7 @@ export function QrCardsDialog({
               onClick={() => void handleGenerate("pdf")}
             >
               <HugeiconsIcon icon={PrinterIcon} size={16} strokeWidth={2} aria-hidden="true" />
-              {busyMode === "pdf" ? "Menyusun PDF…" : "Unduh PDF Lembar A4"}
+              {busyMode === "pdf" ? "Menyusun PDF…" : "Unduh PDF lembar A4"}
             </Button>
 
             <Button
@@ -503,8 +503,8 @@ export function QrCardsDialog({
               {busyMode === "png"
                 ? "Merender PNG…"
                 : scope === "selected" && selectedStudents.length === 1
-                  ? "Unduh PNG Kartu"
-                  : "Unduh ZIP PNG Kartu"}
+                  ? "Unduh PNG kartu"
+                  : "Unduh ZIP PNG kartu"}
             </Button>
           </div>
         </div>

@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-26T07:54:00.000Z",
+  "title": "Design System: PRIMA Absensi",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Navy sekolah",
+        "canonical": "#14496b",
+        "tonalRamp": [
+          "#071820",
+          "#0c2a3c",
+          "#0f3a56",
+          "#14496b",
+          "#2a6488",
+          "#5b8eab",
+          "#9bbdd0",
+          "#e4edf2"
+        ]
+      },
+      "status-present": {
+        "role": "status",
+        "displayName": "Hadir",
+        "canonical": "#1f7a4d",
+        "tonalRamp": [
+          "#0b2e1c",
+          "#145c38",
+          "#1f7a4d",
+          "#2f9a64",
+          "#5bb888",
+          "#93d0b0",
+          "#c8ead8",
+          "#eef8f2"
+        ]
+      },
+      "status-late": {
+        "role": "status",
+        "displayName": "Terlambat",
+        "canonical": "#b45309",
+        "tonalRamp": [
+          "#3f1d04",
+          "#7a3806",
+          "#b45309",
+          "#d97706",
+          "#f0a04b",
+          "#f6c48a",
+          "#fbe3c4",
+          "#fff6eb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Nama siswa pada hasil pindai." },
+      "headline": { "displayName": "Headline", "purpose": "Judul halaman." },
+      "body": { "displayName": "Body", "purpose": "Teks isi." }
+    },
+    "shadows": [
+      {
+        "name": "hasil-aktif",
+        "value": "0 10px 30px rgba(16, 36, 50, 0.08)",
+        "purpose": "Kartu hasil pindai yang sedang dibaca."
+      },
+      {
+        "name": "dialog",
+        "value": "0 16px 40px rgba(16, 36, 50, 0.16)",
+        "purpose": "Dialog yang mengambang."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Hasil pindai muncul sekali, di bawah 300ms."
+      }
+    ],
+    "breakpoints": [{ "name": "sm", "value": "640px" }, { "name": "lg", "value": "1024px" }]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Tindakan utama di setiap layar kerja.",
+      "html": "<button class=\"ds-btn-primary\">Simpan</button>",
+      "css": ".ds-btn-primary { background: #14496b; color: #fff; height: 44px; padding: 10px 16px; border: none; border-radius: 8px; font: 600 15px 'Plus Jakarta Sans', sans-serif; } .ds-btn-primary:hover { background: #0f3a56; } .ds-btn-primary:focus-visible { outline: 2px solid #14496b; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Gerbang pagi",
+    "overview": "Staf memakai aplikasi ini di koridor yang terang dan di meja TU. Dunia visualnya adalah pemeriksaan kedatangan: satu siswa, nama yang terbaca dari jauh, kelas, dan status.",
+    "keyCharacteristics": [
+      "UI terang untuk koridor dan kelas",
+      "Rel navy sekolah, bidang kerja putih",
+      "Hasil nama, kelas, dan status lebih besar daripada kontrol lain",
+      "Status kehadiran memakai warna dan teks",
+      "Sentence case, sapaan Anda"
+    ],
+    "rules": [
+      {
+        "name": "The Status Color Rule",
+        "body": "Hijau, jingga, dan merah hanya untuk status kehadiran atau galat. Jangan dipakai sebagai hiasan.",
+        "section": "colors"
+      },
+      {
+        "name": "The Light Corridor Rule",
+        "body": "Halaman kerja tetap terang. Mode gelap tidak dipakai.",
+        "section": "colors"
+      },
+      {
+        "name": "The Scale First Rule",
+        "body": "Hierarki datang dari ukuran. Nama siswa pada hasil pindai jauh lebih besar daripada label.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do pakai lambang public/brand/logo-smp-1-dawe-square.jpg sampai Admin mengunggah logo.",
+      "Do tulis tanggal seperti 4 Juni 2026 dan jam seperti 10.00.",
+      "Do biarkan layar absensi dan rekap mengatakan fitur belum tersedia."
+    ],
+    "donts": [
+      "Don't membuat tiruan logo landscape PRIMA.",
+      "Don't menampilkan ID tugas, Firestore, R2, atau Hono kepada staf.",
+      "Don't menaruh ilustrasi di hasil pindai guru piket.",
+      "Don't memakai tampilan situs pemasaran."
+    ]
+  }
+}

@@ -186,7 +186,7 @@ function BootstrapAdminForm({ onSuccess }: { onSuccess: () => Promise<void> }) {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor={`${baseId}-username`}>Username Admin</Label>
+        <Label htmlFor={`${baseId}-username`}>Username admin</Label>
         <Input
           id={`${baseId}-username`}
           autoComplete="username"
@@ -269,7 +269,7 @@ function BootstrapAdminForm({ onSuccess }: { onSuccess: () => Promise<void> }) {
             disabled={verifyingGoogle}
           >
             <GoogleIcon />
-            {verifyingGoogle ? "Memverifikasi Google…" : "Ambil & verifikasi dari Google"}
+            {verifyingGoogle ? "Memeriksa akun Google…" : "Ambil email dari Google"}
           </Button>
         )}
       </div>
@@ -377,16 +377,21 @@ export function LoginPage() {
       <div className="mx-auto grid min-h-dvh max-w-5xl grid-cols-1 items-center gap-8 px-5 py-10 lg:grid-cols-[1.05fr_minmax(0,26rem)] lg:gap-14">
         <section className="space-y-6">
           <BrandMark variant="compact" schoolName="SMP Negeri 1 Dawe Kudus" />
+          <img
+            src="/illustrations/login-scene.png"
+            alt="Gerbang sekolah yang tenang di pagi hari, tanpa orang dan tanpa tulisan."
+            className="hidden h-auto w-full max-w-md rounded-2xl border border-border object-cover lg:block"
+          />
           <div className="space-y-3">
-            <h1 className="max-w-[18ch] text-3xl font-semibold leading-tight tracking-[-0.025em] text-foreground sm:text-4xl">
+            <h1 className="max-w-[18ch] text-3xl font-bold leading-tight tracking-[-0.025em] text-foreground sm:text-4xl">
               {needsBootstrap
-                ? "Siapkan akun Admin sekolah pertama"
-                : "Absensi kedatangan siswa berbasis QR NISN"}
+                ? "Siapkan akun admin pertama"
+                : "Masuk untuk mencatat kedatangan siswa"}
             </h1>
             <p className="max-w-[54ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
               {needsBootstrap
-                ? "Satu sekolah, satu pintu data melalui Cloudflare Worker. Buat kredensial Admin pertama untuk mulai mengatur jam batas hadir dan akun staf."
-                : "Masuk menggunakan username yang diberikan Admin atau akun Google sekolah yang sudah terdaftar untuk memindai QR, memantau absensi kelas, dan mengelola rekap."}
+                ? "Belum ada akun staf. Buat akun admin pertama, lalu atur jam batas hadir dan akun staf lain."
+                : "Pakai username dari admin, atau akun Google sekolah yang sudah diizinkan. Siswa tidak masuk ke aplikasi ini."}
             </p>
           </div>
           <dl className="m-0 grid max-w-md grid-cols-2 gap-x-6 gap-y-4 border-t border-border pt-5 text-sm">
@@ -410,12 +415,12 @@ export function LoginPage() {
               id={`${baseId}-card-title`}
               className="text-xl font-semibold tracking-tight text-foreground"
             >
-              {needsBootstrap ? "Setup Awal Admin" : "Masuk Staf"}
+              {needsBootstrap ? "Akun admin pertama" : "Masuk staf"}
             </h2>
             <p className="text-sm text-muted-foreground">
               {needsBootstrap
-                ? "Hanya muncul saat daftar staf masih kosong."
-                : "Gunakan akun staf aktif milik Anda."}
+                ? "Formulir ini hanya muncul saat belum ada akun staf."
+                : "Pakai akun staf aktif milik Anda."}
             </p>
           </div>
 
@@ -438,12 +443,10 @@ export function LoginPage() {
                   className="mt-0.5 shrink-0 text-amber-800"
                 />
                 <div className="space-y-1">
-                  <p className="font-medium">Konfigurasi server belum lengkap</p>
+                  <p className="font-medium">Aplikasi belum siap dipakai</p>
                   <p className="text-xs leading-relaxed text-amber-900">
-                    Lengkapi <code className="font-mono">FIREBASE_SERVICE_ACCOUNT_JSON</code>,{" "}
-                    <code className="font-mono">FIREBASE_WEB_API_KEY</code>, dan{" "}
-                    <code className="font-mono">SESSION_SECRET</code> pada Worker agar proses masuk
-                    dan setup awal dapat dijalankan.
+                    Pengelola sistem perlu melengkapi pengaturan server. Setelah itu, muat ulang
+                    halaman ini.
                   </p>
                 </div>
               </div>
@@ -464,11 +467,9 @@ export function LoginPage() {
                   className="mt-0.5 shrink-0"
                 />
                 <div className="space-y-1">
-                  <p className="font-medium">Gagal terhubung ke layanan Firestore</p>
+                  <p className="font-medium">Data sekolah belum bisa dibuka</p>
                   <p className="text-xs leading-relaxed">
-                    {setupQuery.data?.backendError?.message ||
-                      setupQuery.error?.message ||
-                      "Periksa konfigurasi Firebase Service Account dan database Firestore."}
+                    Coba lagi. Jika masih gagal, minta pengelola sistem memeriksa koneksi aplikasi.
                   </p>
                 </div>
               </div>
@@ -607,8 +608,8 @@ export function LoginPage() {
                 </Button>
                 {!isGoogleAuthConfigured && (
                   <p className="text-xs leading-relaxed text-muted-foreground">
-                    Tombol Masuk dengan Google akan aktif setelah variabel{" "}
-                    <code className="font-mono">VITE_FIREBASE_*</code> terisi saat build.
+                    Masuk dengan Google belum aktif. Pakai username dan kata sandi, atau minta admin
+                    mengaktifkan Google.
                   </p>
                 )}
               </div>

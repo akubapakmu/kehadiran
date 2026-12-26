@@ -130,3 +130,20 @@ Percobaan terakhir ke Google OAuth dan Firestore mendapat 403 dari proxy. Permin
 
 - Skill bahasa Indonesia lugas dari pengguna disimpan di `.agents/skills/bahasa-indonesia-plain/SKILL.md` (D-41).
 - Sapaan staf ditetapkan "Anda". Penulisan ulang seluruh teks layar ditunda ke sesi perombakan UI, supaya tidak bentrok dengan desain yang belum diganti.
+
+## Perombakan UI Gerbang pagi
+
+- Dunia visual Gerbang pagi dicatat di `DESIGN.md` dan `.impeccable/design.json` (D-45). `PRODUCT.md` ditulis dari keputusan D-01 hingga D-41.
+- Layar masuk, shell, beranda, pindai, data siswa, administrasi, serta placeholder absensi dan rekap ditulis ulang di React. Rel navigasi memakai navy sekolah. Hasil pindai menonjolkan nama, kelas, dan status.
+- Teks staf memakai Bahasa Indonesia lugas dan sapaan Anda. ID tugas, Firestore, R2, dan Hono tidak ditampilkan kepada staf.
+- Ilustrasi yang lolos tinjauan: `empty-students`, `empty-classes`, `camera-denied`, `holiday`, dan `login-scene`, masing-masing dengan berkas asal JSON. Draf yang memuat tulisan atau lambang palsu ditolak.
+- Kartu bagikan statis ada di `public/og-login.png`. Catatan rilis staf ada di `changelog/gerbang-pagi.mdx` dengan sampul `public/changelog/gerbang-pagi/cover.png`.
+- Pemeriksaan aktual:
+  - `pnpm lint`: lulus.
+  - `pnpm typecheck`: lulus.
+  - `pnpm test`: 9 berkas, 54/54 tes lulus.
+  - `pnpm build`: lulus.
+  - `impeccable detect --json --changed`: hanya peringatan font Plus Jakarta Sans yang diwajibkan brief, plus saran warna kartu QR yang sudah ada di palet.
+  - Browser: `/login` desktop 1280x800 dan mobile 390x844, termasuk kirim username fiktif yang ditolak, fokus keyboard, dan tanpa overflow horizontal.
+  - Layar setelah masuk belum diverifikasi di lingkungan ini karena `.dev.vars` tidak ada.
+  - Demo: rekaman masuk ada di `out/product-demo/` dan `out/website-scroll/`. Video bernarasi belum dibuat karena Kokoro belum terpasang.

@@ -16,8 +16,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { hasAnyRole, type MePayload, meQueryOptions } from "@/lib/auth";
 import { AdminPage } from "@/routes/admin-page";
+import { ChangelogCoverPage } from "@/routes/changelog-cover-page";
 import { HomePage } from "@/routes/home-page";
 import { LoginPage } from "@/routes/login-page";
+import { OgLoginPage } from "@/routes/og-login-page";
 import { PlaceholderPage } from "@/routes/placeholder-page";
 import { ScanPage } from "@/routes/scan-page";
 import { StudentsPage } from "@/routes/students-page";
@@ -81,13 +83,13 @@ function ProtectedLayout({
     return (
       <AppShell session={session}>
         <section className="max-w-lg space-y-4 rounded-xl border border-border bg-surface p-6">
-          <h1 className="text-xl font-semibold text-foreground">Akses tidak diizinkan</h1>
+          <h1 className="text-xl font-semibold text-foreground">Halaman ini tidak bisa dibuka</h1>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Peran akun Anda saat ini tidak memiliki izin untuk membuka halaman ini. Hubungi Admin
-            sekolah bila Anda memerlukan hak akses tambahan.
+            Peran akun Anda belum mencakup halaman ini. Minta Admin sekolah menambah hak akses jika
+            Anda memang membutuhkannya.
           </p>
           <Button variant="outline" size="sm" asChild>
-            <Link to="/">Kembali ke Beranda</Link>
+            <Link to="/">Kembali ke beranda</Link>
           </Button>
         </section>
       </AppShell>
@@ -105,6 +107,18 @@ const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/login",
   component: LoginPage,
+});
+
+const ogLoginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/og/login",
+  component: OgLoginPage,
+});
+
+const changelogCoverRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/cover/gerbang-pagi",
+  component: ChangelogCoverPage,
 });
 
 const homeRoute = createRoute({
@@ -130,10 +144,9 @@ const attendanceRoute = createRoute({
     <ProtectedLayout allowedRoles={["homeroom_teacher", "tu", "headmaster", "admin"]}>
       {() => (
         <PlaceholderPage
-          title="Absensi Kelas"
-          taskId="ABS-08"
-          summary="Daftar catatan kehadiran harian dengan filter tanggal, kelas, status, dan formulir koreksi wali kelas."
-          nextCriteria="Akan menerapkan D-22 (Izin/Sakit/Alfa wajib alasan tanpa kunci otomatis dan audit lengkap) serta D-24 (cakupan riwayat wali kelas sesuai periode penugasan)."
+          title="Absensi kelas"
+          summary="Di sini wali kelas akan melihat catatan kehadiran kelasnya."
+          nextStep="Koreksi Izin, Sakit, dan Alfa belum bisa dilakukan. Kembali ke beranda, lalu buka tugas yang sudah tersedia."
         />
       )}
     </ProtectedLayout>
@@ -157,10 +170,9 @@ const reportsRoute = createRoute({
     <ProtectedLayout allowedRoles={["headmaster", "tu", "homeroom_teacher", "admin"]}>
       {() => (
         <PlaceholderPage
-          title="Rekap & Ekspor"
-          taskId="ABS-09"
-          summary="Ringkasan kehadiran per tanggal/kelas serta ekspor XLSX, PDF laporan, dan flyer JPG harian tanpa nama atau NISN."
-          nextCriteria="Akan menerapkan D-10 dan D-11 dengan arsip keluaran otomatis ke bucket Cloudflare R2 (exports/)."
+          title="Rekap"
+          summary="Di sini kepala sekolah dan TU akan melihat ringkasan kehadiran."
+          nextStep="Rekap dan unduhan laporan belum tersedia. Jangan memakai angka dari layar ini, karena datanya belum ditampilkan."
         />
       )}
     </ProtectedLayout>
@@ -179,6 +191,8 @@ const adminRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   loginRoute,
+  ogLoginRoute,
+  changelogCoverRoute,
   homeRoute,
   scanRoute,
   attendanceRoute,

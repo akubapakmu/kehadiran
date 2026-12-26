@@ -230,7 +230,7 @@ export async function parseStudentImportWorkbook(
 
   const worksheet = workbook.worksheets.find((sheet) => sheet.rowCount > 0);
   if (!worksheet) {
-    throw new Error("Berkas XLSX kosong atau tidak memiliki lembar kerja (worksheet).");
+    throw new Error("Berkas Excel kosong atau tidak punya lembar kerja. Pilih berkas lain.");
   }
 
   let headerRowNumber = 0;
@@ -259,7 +259,7 @@ export async function parseStudentImportWorkbook(
 
   if (headerRowNumber === 0) {
     throw new Error(
-      "Baris judul kolom tidak ditemukan. Gunakan templat XLSX resmi yang memuat kolom NISN, Nama Lengkap, Kelas, dan Jenis Kelamin.",
+      "Baris judul kolom tidak ditemukan. Pakai templat Excel yang memuat kolom NISN, Nama Lengkap, Kelas, dan Jenis Kelamin.",
     );
   }
 
@@ -269,7 +269,7 @@ export async function parseStudentImportWorkbook(
 
   if (missingRequiredHeaders.length > 0) {
     throw new Error(
-      `Kolom wajib belum ditemukan pada berkas XLSX: ${missingRequiredHeaders.join(", ")}.`,
+      `Kolom wajib belum ditemukan pada berkas Excel: ${missingRequiredHeaders.join(", ")}.`,
     );
   }
 
@@ -317,7 +317,7 @@ export async function parseStudentImportWorkbook(
   }
 
   if (rows.length === 0) {
-    throw new Error("Berkas XLSX belum memuat baris data siswa di bawah baris judul kolom.");
+    throw new Error("Berkas Excel belum memuat baris data siswa di bawah judul kolom.");
   }
 
   return rows;

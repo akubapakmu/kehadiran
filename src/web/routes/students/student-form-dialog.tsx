@@ -172,7 +172,7 @@ export function StudentFormDialog({
     >
       <DialogContent className="w-[min(calc(100dvw-2rem),36rem)]">
         <DialogHeader>
-          <DialogTitle>{isEditing ? "Ubah Data Siswa" : "Tambah Siswa Baru"}</DialogTitle>
+          <DialogTitle>{isEditing ? "Ubah data siswa" : "Tambah siswa"}</DialogTitle>
           <DialogDescription>
             {isEditing
               ? "Perbarui identitas siswa, kelas aktif, atau NISN. Mengubah NISN akan memperbarui indeks pencarian QR secara otomatis."
@@ -214,7 +214,7 @@ export function StudentFormDialog({
                     onOpenManageClasses();
                   }}
                 >
-                  Buka Kelola Kelas
+                  Buka kelola kelas
                 </Button>
               )}
             </div>
@@ -392,7 +392,7 @@ export function StudentFormDialog({
                 Batal
               </Button>
               <Button type="submit" className="min-h-11" disabled={isSubmitting}>
-                {isSubmitting ? "Menyimpan…" : isEditing ? "Simpan Perubahan" : "Tambah Siswa"}
+                {isSubmitting ? "Menyimpan…" : isEditing ? "Simpan perubahan" : "Tambah siswa"}
               </Button>
             </div>
           </form>

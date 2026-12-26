@@ -80,11 +80,11 @@ export function hasAnyRole(
 }
 
 export function getDefaultRouteForRoles(roles: readonly StaffRole[]): string {
-  if (roles.includes("admin")) {
-    return "/";
-  }
   if (roles.includes("duty_teacher")) {
     return "/scan";
+  }
+  if (roles.includes("admin")) {
+    return "/";
   }
   if (roles.includes("homeroom_teacher")) {
     return "/attendance";

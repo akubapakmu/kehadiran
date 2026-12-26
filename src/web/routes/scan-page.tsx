@@ -117,7 +117,7 @@ async function withSubmissionTimeout<T>(promise: Promise<T>, timeoutMs: number):
   }
 }
 
-export function ScanPage({ session }: { session: MePayload }) {
+export function ScanPage(_props: { session: MePayload }) {
   const queryClient = useQueryClient();
   const cooldownRef = useRef(createNisnCooldownTracker());
   const inFlightNisnRef = useRef<string | null>(null);
@@ -324,7 +324,7 @@ export function ScanPage({ session }: { session: MePayload }) {
   if (todayQuery.isError) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Pindai Kehadiran</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Pindai QR</h1>
         <div
           role="alert"
           className="flex flex-col gap-3 rounded-xl border border-rose-700/30 bg-rose-50 p-5 text-rose-950 sm:flex-row sm:items-center sm:justify-between"
@@ -366,15 +366,15 @@ export function ScanPage({ session }: { session: MePayload }) {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1">
             <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-              Pindai Kehadiran
+              Pindai QR
             </h1>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              <span className="font-medium text-foreground">{formattedDate}</span>{" "}
-              <span className="tabular-nums">({today.dateKey})</span> · Batas tepat waktu{" "}
+              <span className="font-medium text-foreground">{formattedDate}</span>
+              {" · "}
+              Batas tepat waktu{" "}
               <strong className="font-semibold tabular-nums text-foreground">
-                ≤ {today.lateThresholdTime}
-              </strong>{" "}
-              · {today.schoolName || session.school.schoolName} ({today.timezone})
+                {today.lateThresholdTime.replace(":", ".")}
+              </strong>
             </p>
           </div>
 
@@ -454,44 +454,51 @@ export function ScanPage({ session }: { session: MePayload }) {
       {recordingDisabled && (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-xl border border-amber-700/35 bg-amber-50 px-5 py-4 text-amber-950"
+          className="overflow-hidden rounded-xl border border-amber-700/35 bg-amber-50 text-amber-950"
         >
-          <HugeiconsIcon
-            icon={Calendar03Icon}
-            size={20}
-            strokeWidth={2}
-            aria-hidden="true"
-            className="mt-0.5 shrink-0 text-amber-900"
+          <img
+            src="/illustrations/holiday.png"
+            alt="Halaman sekolah yang sepi dengan gerbang tertutup."
+            className="h-36 w-full object-cover sm:h-44"
           />
-          <div className="space-y-1">
-            <p className="text-sm font-semibold">
-              {today.closedReasonType === "holiday"
-                ? `Hari libur sekolah${today.holidayName ? `: ${today.holidayName}` : ""}`
-                : "Di luar jadwal hari efektif sekolah"}
-            </p>
-            <p className="text-sm leading-relaxed text-amber-900">
-              {today.closedReasonMessage ??
-                "Pemindaian kamera dan pencatatan manual dinonaktifkan karena hari ini bukan hari efektif sekolah."}
-            </p>
+          <div className="flex items-start gap-3 px-5 py-4">
+            <HugeiconsIcon
+              icon={Calendar03Icon}
+              size={20}
+              strokeWidth={2}
+              aria-hidden="true"
+              className="mt-0.5 shrink-0 text-amber-900"
+            />
+            <div className="space-y-1">
+              <p className="text-sm font-semibold">
+                {today.closedReasonType === "holiday"
+                  ? `Hari libur sekolah${today.holidayName ? `: ${today.holidayName}` : ""}`
+                  : "Di luar jadwal hari efektif sekolah"}
+              </p>
+              <p className="text-sm leading-relaxed text-amber-900">
+                {today.closedReasonMessage ??
+                  "Pencatatan ditutup karena hari ini bukan hari sekolah. Kembali pada hari efektif berikutnya."}
+              </p>
+            </div>
           </div>
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-start">
-        <CameraScannerPanel
-          disabled={recordingDisabled}
-          disabledReason={today.closedReasonMessage}
-          onQrDetected={handleQrDetected}
-          className="lg:col-start-1 lg:row-span-2 lg:row-start-1"
-        />
-
-        <div ref={resultCardContainerRef} className="scroll-mt-6">
+        <div ref={resultCardContainerRef} className="scroll-mt-6 lg:col-start-2 lg:row-start-1">
           <ScanResultCard
             feedback={feedback}
             isRetrying={isSubmitting}
             onRetry={handleRetrySubmission}
           />
         </div>
+
+        <CameraScannerPanel
+          disabled={recordingDisabled}
+          disabledReason={today.closedReasonMessage}
+          onQrDetected={handleQrDetected}
+          className="lg:col-start-1 lg:row-span-2 lg:row-start-1"
+        />
 
         <ManualAttendanceForm
           disabled={recordingDisabled}

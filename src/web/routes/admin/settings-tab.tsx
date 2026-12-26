@@ -195,7 +195,9 @@ export function SettingsTab() {
       );
 
       if (!uploadResponse.ok) {
-        throw new Error(await readApiErrorMessage(uploadResponse, "Gagal mengunggah logo ke R2."));
+        throw new Error(
+          await readApiErrorMessage(uploadResponse, "Logo gagal diunggah. Coba lagi."),
+        );
       }
 
       const uploaded = (await uploadResponse.json()) as { key: string; url: string };
@@ -207,7 +209,7 @@ export function SettingsTab() {
       };
 
       await saveSettingsMutation.mutateAsync(updatedPayload);
-      toast.success("Logo sekolah tersimpan di R2.");
+      toast.success("Logo sekolah sudah tersimpan.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Gagal mengunggah logo sekolah.");
     } finally {
@@ -251,7 +253,7 @@ export function SettingsTab() {
               id={`${baseId}-school-heading`}
               className="text-lg font-semibold tracking-tight text-foreground"
             >
-              Identitas, Zona Waktu & Jam Batas
+              Identitas, zona waktu, dan jam batas
             </h2>
             <p className="text-sm text-muted-foreground">
               Kedatangan tepat pada jam batas tetap berstatus <strong>Hadir</strong>; status{" "}
@@ -323,7 +325,7 @@ export function SettingsTab() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor={`${baseId}-timezone`}>Zona waktu IANA</Label>
+              <Label htmlFor={`${baseId}-timezone`}>Zona waktu</Label>
               <Input
                 id={`${baseId}-timezone`}
                 list={`${baseId}-timezone-options`}
@@ -404,18 +406,18 @@ export function SettingsTab() {
               id={`${baseId}-assets-heading`}
               className="text-lg font-semibold tracking-tight text-foreground"
             >
-              Aset Logo Sekolah (Cloudflare R2)
+              Logo sekolah
             </h2>
             <p className="text-sm text-muted-foreground">
-              Logo diunggah ke bucket privat <code className="font-mono">school-assets/</code> dan
-              disajikan ber-cache melalui route Worker. Maksimal 2 MB per berkas.
+              Unggah logo persegi atau landscape. Maksimal 2 MB per berkas. Logo landscape PRIMA
+              masih menunggu berkas asli. Sampai itu ada, aplikasi memakai lambang persegi.
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2.5 rounded-lg border border-border bg-surface-subtle/50 p-4">
               <div className="space-y-0.5">
-                <p className="text-sm font-medium text-foreground">Logo PRIMA Landscape</p>
+                <p className="text-sm font-medium text-foreground">Logo landscape PRIMA</p>
                 <p className="text-xs text-muted-foreground">
                   Untuk halaman masuk, PDF, dan flyer.
                 </p>
@@ -450,8 +452,8 @@ export function SettingsTab() {
 
             <div className="space-y-2.5 rounded-lg border border-border bg-surface-subtle/50 p-4">
               <div className="space-y-0.5">
-                <p className="text-sm font-medium text-foreground">Lambang Persegi</p>
-                <p className="text-xs text-muted-foreground">Untuk navigasi ringkas & ikon.</p>
+                <p className="text-sm font-medium text-foreground">Lambang persegi</p>
+                <p className="text-xs text-muted-foreground">Untuk navigasi ringkas dan ikon.</p>
               </div>
               {squareKey && (
                 <img
@@ -493,7 +495,7 @@ export function SettingsTab() {
             id={`${baseId}-holiday-heading`}
             className="text-lg font-semibold tracking-tight text-foreground"
           >
-            Kalender Hari Libur
+            Kalender hari libur
           </h2>
           <p className="text-sm text-muted-foreground">
             Pemindaian QR dan pencatatan manual ditolak otomatis pada tanggal yang terdaftar sebagai
@@ -554,7 +556,7 @@ export function SettingsTab() {
           {holidaysQuery.isSuccess && holidaysQuery.data.length === 0 && (
             <p className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
               <HugeiconsIcon icon={Calendar03Icon} size={18} strokeWidth={1.8} aria-hidden="true" />
-              Belum ada pengecualian hari libur terdaftar.
+              Belum ada hari libur. Tambah tanggal di atas jika sekolah libur.
             </p>
           )}
           {holidaysQuery.isSuccess && holidaysQuery.data.length > 0 && (
