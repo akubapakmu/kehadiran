@@ -56,10 +56,25 @@ export async function readApiErrorMessage(
   try {
     const body = (await response.json()) as { message?: string };
     if (body.message && body.message.trim().length > 0) {
-      return body.message;
+      return sanitizeStaffMessage(body.message);
     }
   } catch {
     // Abaikan jika respons error bukan JSON
   }
   return fallback;
+}
+
+function sanitizeStaffMessage(message: string): string {
+  const lowered = message.toLowerCase();
+  if (
+    lowered.includes("firestore") ||
+    lowered.includes("r2") ||
+    lowered.includes("cloudflare") ||
+    lowered.includes("worker") ||
+    lowered.includes("service account") ||
+    lowered.includes("hono")
+  ) {
+    return "Layanan sekolah sedang tidak bisa dihubungi. Coba lagi sebentar lagi.";
+  }
+  return message;
 }

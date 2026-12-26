@@ -161,7 +161,7 @@ function StaffFormDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isEditing ? "Ubah Akun Staf" : "Tambah Akun Staf"}</DialogTitle>
+          <DialogTitle>{isEditing ? "Ubah akun staf" : "Tambah akun staf"}</DialogTitle>
           <DialogDescription>
             {isEditing
               ? "Kosongkan kolom kata sandi bila tidak ingin mengganti sandi staf saat ini."
@@ -302,8 +302,8 @@ function StaffFormDialog({
                   {...createForm.register("homeroomClassName")}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Menambahkan penugasan wali kelas pada tahun ajaran aktif. Manajemen kelas penuh
-                  tersedia pada ABS-06.
+                  Menambahkan penugasan wali kelas pada tahun ajaran aktif. Daftar kelas dikelola di
+                  halaman data siswa.
                 </p>
               </div>
             )}
@@ -592,7 +592,7 @@ export function StaffTab({ currentAdminUid }: { currentAdminUid: string }) {
         }),
         columnHelper.display({
           id: "roles",
-          header: "Peran & Kelas Wali",
+          header: "Peran dan kelas wali",
           cell: ({ row }) => (
             <div className="flex flex-wrap gap-1.5">
               {row.original.roles.map((role) => (
@@ -610,7 +610,7 @@ export function StaffTab({ currentAdminUid }: { currentAdminUid: string }) {
         }),
         columnHelper.display({
           id: "auth",
-          header: "Metode Masuk",
+          header: "Metode masuk",
           cell: ({ row }) => (
             <div className="space-y-0.5 text-xs">
               <p className="text-foreground">
@@ -885,7 +885,7 @@ export function StaffTab({ currentAdminUid }: { currentAdminUid: string }) {
                   <td colSpan={5} className="px-4 py-10 text-center text-sm text-muted-foreground">
                     {hasActiveFilters
                       ? "Tidak ada akun staf yang sesuai dengan filter saat ini."
-                      : "Belum ada akun staf terdaftar."}
+                      : "Belum ada akun staf. Tambah akun staf untuk mulai."}
                   </td>
                 </tr>
               ) : (

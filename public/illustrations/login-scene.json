@@ -1,0 +1,10 @@
+{
+  "id": "login-scene",
+  "promptFile": "out/illustration/prompts/login-scene.txt",
+  "prompt": "Buat 1 ilustrasi untuk aplikasi absensi sekolah PRIMA Absensi, SMP Negeri 1 Dawe Kudus.\n\nKEBUTUHAN\nlogin-scene. Membantu staf mengenali halaman masuk sebagai pintu kerja sekolah, tanpa data siswa.\n\nSUBJEK\nGerbang sekolah yang tenang di pagi hari, koridor terang, tanpa orang, tanpa tulisan.\n\nGAYA\nIlustrasi datar yang tenang untuk layar kerja siang hari. Sesuai dunia Gerbang pagi.\n\nWARNA\nLatar terang. Aksen utama navy sekolah sekitar #14496b. Satu aksen saja. Tanpa gradien ungu, tanpa neon.\n\nKOMPOSISI\n4:3. Subjek di tengah. Sisakan ruang kosong.\n\nTEKS\nJangan tulis kata, huruf, angka, NISN, atau label di dalam gambar.\n\nLARANGAN\nJangan gambar lambang sekolah, logo PRIMA, kode QR, wajah siswa atau guru, tangkapan layar aplikasi.\n\nKELUARAN\nSatu gambar utuh untuk sisi halaman masuk.",
+  "tool": "Grok Image",
+  "date": "2026-12-26",
+  "aspectRatio": "4:3",
+  "acceptedDraft": "out/illustration/drafts/login-scene/login-scene-c.png",
+  "surfaces": ["/login"]
+}

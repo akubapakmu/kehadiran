@@ -7,6 +7,7 @@ interface BrandMarkProps {
   logoSquareKey?: string | null;
   logoLandscapeKey?: string | null;
   variant?: "compact" | "landscape";
+  tone?: "default" | "on-primary";
   className?: string;
 }
 
@@ -27,6 +28,7 @@ export function BrandMark({
   logoSquareKey,
   logoLandscapeKey,
   variant = "compact",
+  tone = "default",
   className,
 }: BrandMarkProps) {
   const [imageError, setImageError] = useState(false);
@@ -54,7 +56,7 @@ export function BrandMark({
         alt=""
         width={48}
         height={48}
-        className="size-12 shrink-0 rounded-lg border border-border bg-black object-contain"
+        className="size-12 shrink-0 rounded-lg border border-border bg-surface object-contain"
         onError={() => {
           if (logoSrc !== DEFAULT_SQUARE_LOGO_SRC) {
             setImageError(true);
@@ -62,10 +64,22 @@ export function BrandMark({
         }}
       />
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold tracking-tight text-foreground">
+        <p
+          className={cn(
+            "truncate text-sm font-semibold tracking-tight",
+            tone === "on-primary" ? "text-white" : "text-foreground",
+          )}
+        >
           PRIMA Absensi
         </p>
-        <p className="truncate text-xs text-muted-foreground">{schoolName}</p>
+        <p
+          className={cn(
+            "truncate text-xs",
+            tone === "on-primary" ? "text-white/80" : "text-muted-foreground",
+          )}
+        >
+          {schoolName}
+        </p>
       </div>
     </div>
   );

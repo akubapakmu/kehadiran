@@ -14,11 +14,10 @@ export function AdminPage({ session }: AdminPageProps) {
     <div className="space-y-6">
       <div className="space-y-1.5">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          Administrasi Sekolah
+          Administrasi sekolah
         </h1>
         <p className="max-w-[65ch] text-sm leading-relaxed text-muted-foreground">
-          Kelola identitas sekolah, zona waktu, jam batas terlambat, kalender hari libur, aset logo
-          R2, dan akun staf multi-peran.
+          Atur identitas sekolah, jam batas hadir, hari libur, logo, dan akun staf.
         </p>
       </div>
 
@@ -26,11 +25,11 @@ export function AdminPage({ session }: AdminPageProps) {
         <TabsList aria-label="Bagian administrasi">
           <TabsTrigger value="settings">
             <HugeiconsIcon icon={Settings02Icon} size={16} strokeWidth={2} aria-hidden="true" />
-            Pengaturan Sekolah
+            Pengaturan sekolah
           </TabsTrigger>
           <TabsTrigger value="staff">
             <HugeiconsIcon icon={UserGroupIcon} size={16} strokeWidth={2} aria-hidden="true" />
-            Akun Staf
+            Akun staf
           </TabsTrigger>
         </TabsList>
 

@@ -63,7 +63,7 @@ export function ManualAttendanceForm({
         </span>
         <div className="space-y-1">
           <h2 id={headingId} className="text-lg font-semibold tracking-tight text-foreground">
-            Catat Manual NISN
+            Catat NISN secara manual
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
             Gunakan apabila siswa lupa membawa kartu QR atau kamera perangkat terkendala. Sistem

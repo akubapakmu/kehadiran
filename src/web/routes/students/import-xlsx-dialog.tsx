@@ -131,9 +131,11 @@ export function ImportXlsxDialog({ open, onOpenChange, academicYear }: ImportXls
     setErrorMessage(null);
     try {
       await downloadStudentImportTemplate(academicYear);
-      toast.success("Templat XLSX berhasil diunduh.");
+      toast.success("Templat Excel sudah diunduh.");
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Gagal membuat templat XLSX.");
+      setErrorMessage(
+        error instanceof Error ? error.message : "Templat Excel gagal dibuat. Coba lagi.",
+      );
     } finally {
       setDownloadingTemplate(false);
     }
@@ -154,7 +156,9 @@ export function ImportXlsxDialog({ open, onOpenChange, academicYear }: ImportXls
     } catch (error) {
       setPreview(null);
       setErrorMessage(
-        error instanceof Error ? error.message : "Berkas XLSX tidak dapat dibaca oleh peramban.",
+        error instanceof Error
+          ? error.message
+          : "Berkas Excel tidak bisa dibaca. Pilih berkas lain.",
       );
     } finally {
       setParsingFile(false);
@@ -190,11 +194,10 @@ export function ImportXlsxDialog({ open, onOpenChange, academicYear }: ImportXls
     >
       <DialogContent className="w-[min(calc(100dvw-2rem),56rem)]">
         <DialogHeader>
-          <DialogTitle>Impor Data Siswa dari XLSX</DialogTitle>
+          <DialogTitle>Impor data siswa dari Excel</DialogTitle>
           <DialogDescription>
-            Unduh templat resmi berformat teks (<code className="font-mono">@</code>) agar angka nol
-            di depan NISN tetap utuh, lalu tinjau ringkasan dan perbandingan perubahan sebelum
-            menyimpan ke database tahun ajaran{" "}
+            Unduh templat, isi NISN sebagai teks agar nol di depan tetap utuh, lalu tinjau perubahan
+            sebelum menyimpan untuk tahun ajaran{" "}
             <span className="font-medium tabular-nums text-foreground">{academicYear}</span>.
           </DialogDescription>
         </DialogHeader>
@@ -243,7 +246,7 @@ export function ImportXlsxDialog({ open, onOpenChange, academicYear }: ImportXls
                   onOpenChange(false);
                 }}
               >
-                Tutup Dialog
+                Tutup
               </Button>
             </div>
           </div>
@@ -253,7 +256,7 @@ export function ImportXlsxDialog({ open, onOpenChange, academicYear }: ImportXls
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface-subtle px-4 py-3.5">
               <div className="space-y-0.5">
-                <p className="text-sm font-semibold text-foreground">Templat Resmi Impor Siswa</p>
+                <p className="text-sm font-semibold text-foreground">Templat impor siswa</p>
                 <p className="text-xs text-muted-foreground">
                   Kolom:{" "}
                   {STUDENT_IMPORT_COLUMNS.map(
@@ -270,7 +273,7 @@ export function ImportXlsxDialog({ open, onOpenChange, academicYear }: ImportXls
                 onClick={() => void handleDownloadTemplate()}
               >
                 <HugeiconsIcon icon={Download01Icon} size={16} strokeWidth={2} aria-hidden="true" />
-                {downloadingTemplate ? "Menyiapkan…" : "Unduh Templat XLSX"}
+                {downloadingTemplate ? "Menyiapkan…" : "Unduh templat Excel"}
               </Button>
             </div>
 
@@ -289,7 +292,7 @@ export function ImportXlsxDialog({ open, onOpenChange, academicYear }: ImportXls
               <p className="text-xs text-muted-foreground">
                 {parsingFile || previewMutation.isPending
                   ? "Memeriksa format baris, mendeteksi NISN ganda, dan menyusun pratinjau perubahan…"
-                  : "Mendukung hingga 5.000 baris siswa per unggahan. Format Tanggal Lahir menggunakan YYYY-MM-DD."}
+                  : "Mendukung hingga 5.000 baris siswa per unggahan. Tulis tanggal lahir sebagai 2026-06-04."}
               </p>
             </div>
           </div>
@@ -305,7 +308,7 @@ export function ImportXlsxDialog({ open, onOpenChange, academicYear }: ImportXls
                   className="text-primary"
                 />
                 <span className="font-semibold text-foreground">
-                  {preview.fileName ?? "Berkas XLSX"}
+                  {preview.fileName ?? "Berkas Excel"}
                 </span>
                 <span className="text-xs tabular-nums text-muted-foreground">
                   ({preview.summary.totalRows} baris diperiksa)
@@ -320,32 +323,32 @@ export function ImportXlsxDialog({ open, onOpenChange, academicYear }: ImportXls
                 onClick={resetState}
               >
                 <HugeiconsIcon icon={Refresh01Icon} size={14} strokeWidth={2} aria-hidden="true" />
-                Pilih Berkas Lain
+                Pilih berkas lain
               </Button>
             </div>
 
             {/* Ringkasan klasifikasi pratinjau */}
             <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               <div className="rounded-xl border border-border bg-surface-subtle px-3.5 py-2.5">
-                <dt className="text-xs text-muted-foreground">Siswa Baru</dt>
+                <dt className="text-xs text-muted-foreground">Siswa baru</dt>
                 <dd className="mt-0.5 text-lg font-semibold tabular-nums text-foreground">
                   {preview.summary.newCount}
                 </dd>
               </div>
               <div className="rounded-xl border border-border bg-surface-subtle px-3.5 py-2.5">
-                <dt className="text-xs text-muted-foreground">Perubahan (Duplikat NISN)</dt>
+                <dt className="text-xs text-muted-foreground">NISN yang sudah terdaftar</dt>
                 <dd className="mt-0.5 text-lg font-semibold tabular-nums text-foreground">
                   {preview.summary.updateCount}
                 </dd>
               </div>
               <div className="rounded-xl border border-border bg-surface-subtle px-3.5 py-2.5">
-                <dt className="text-xs text-muted-foreground">Tidak Berubah</dt>
+                <dt className="text-xs text-muted-foreground">Tidak berubah</dt>
                 <dd className="mt-0.5 text-lg font-semibold tabular-nums text-foreground">
                   {preview.summary.unchangedCount}
                 </dd>
               </div>
               <div className="rounded-xl border border-border bg-surface-subtle px-3.5 py-2.5">
-                <dt className="text-xs text-muted-foreground">Galat Baris</dt>
+                <dt className="text-xs text-muted-foreground">Galat baris</dt>
                 <dd
                   className={`mt-0.5 text-lg font-semibold tabular-nums ${
                     preview.summary.errorCount > 0 ? "text-rose-800" : "text-foreground"
@@ -372,7 +375,7 @@ export function ImportXlsxDialog({ open, onOpenChange, academicYear }: ImportXls
             {errorRows.length > 0 && (
               <div className="space-y-2">
                 <p className="text-sm font-semibold text-rose-900">
-                  Daftar Galat Validasi ({errorRows.length} baris dilewati otomatis)
+                  Baris yang dilewati karena galat ({errorRows.length})
                 </p>
                 <div className="max-h-44 overflow-y-auto rounded-xl border border-rose-700/25 bg-rose-50/60">
                   <ul className="m-0 list-none divide-y divide-rose-700/15 p-0 text-xs text-rose-950">
@@ -396,7 +399,7 @@ export function ImportXlsxDialog({ open, onOpenChange, academicYear }: ImportXls
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-sm font-semibold text-foreground">
-                      Pratinjau Perbandingan NISN Terdaftar (Sebelum dan Sesudah)
+                      Pratinjau perubahan NISN yang sudah terdaftar
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Centang siswa yang ingin diperbarui. Baris yang tidak dicentang akan dilewati
@@ -450,10 +453,10 @@ export function ImportXlsxDialog({ open, onOpenChange, academicYear }: ImportXls
                           Baris
                         </th>
                         <th scope="col" className="px-3 py-2.5 font-semibold text-muted-foreground">
-                          Siswa & NISN
+                          Siswa dan NISN
                         </th>
                         <th scope="col" className="px-3 py-2.5 font-semibold text-muted-foreground">
-                          Rincian Perubahan
+                          Rincian perubahan
                         </th>
                       </tr>
                     </thead>
@@ -575,8 +578,8 @@ export function ImportXlsxDialog({ open, onOpenChange, academicYear }: ImportXls
                     aria-hidden="true"
                   />
                   {commitMutation.isPending
-                    ? "Menyimpan Impor…"
-                    : `Simpan Impor (${actionableWriteCount})`}
+                    ? "Menyimpan impor…"
+                    : `Simpan impor (${actionableWriteCount})`}
                 </Button>
               </div>
             </div>

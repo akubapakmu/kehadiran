@@ -1,0 +1,81 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Staf SMP Negeri 1 Dawe Kudus. Siswa tidak punya akun dan tidak membuka aplikasi. Lima peran staf memakai halaman masuk yang sama:
+
+- Guru piket memindai QR kedatangan di koridor sekolah yang terang, sering di HP, kadang di laptop.
+- Wali kelas melihat kehadiran kelasnya. Koreksi Izin, Sakit, dan Alfa belum tersedia.
+- TU mencari dan merawat data siswa di laptop.
+- Kepala sekolah membutuhkan rekap. Rekap dan ekspor belum tersedia.
+- Admin mengatur sekolah, hari libur, logo, dan akun staf di laptop.
+
+Satu staf boleh memegang beberapa peran sekaligus.
+
+Sesi ini tidak diwawancarai langsung. Peran, tugas, dan batasan di atas diambil dari keputusan D-01 hingga D-41 dan dari brief perombakan UI. Adegan pemakaian (koridor terang, HP guru piket, laptop TU atau admin) diambil dari brief itu dan ditandai sebagai inferensi.
+
+## Product Purpose
+
+PRIMA Absensi mencatat kedatangan siswa. Guru piket memindai QR yang hanya berisi NISN, atau memasukkan NISN secara manual dengan alasan jika kamera gagal atau kartu tertinggal. Sistem menyimpan satu catatan per siswa per hari sekolah. Tepat pada jam batas tetap Hadir. Setelah jam batas, status Terlambat. Hari libur menolak pencatatan.
+
+Keberhasilan: guru piket bisa mencatat siswa berikutnya tanpa kehilangan nama, kelas, dan status di layar. TU bisa menemukan dan merawat data siswa. Admin bisa menjaga pengaturan sekolah.
+
+## Positioning
+
+Satu sekolah, lima peran staf, QR NISN, dan satu catatan kedatangan per hari. Siswa tidak masuk aplikasi. Kartu QR dicetak dari data sekolah, bukan dari akun siswa.
+
+## Operating Context
+
+- Halaman masuk: username dan kata sandi, atau akun Google yang diizinkan admin. Bootstrap admin pertama hanya saat belum ada staf.
+- Pindai QR: kamera laptop atau HP, pilih perangkat, hasil nama, kelas, jam, dan status, 20 pemindaian terakhir, input manual NISN dengan alasan 3 sampai 300 karakter.
+- Data siswa: tabel, filter, kelas, impor XLSX dengan pratinjau selisih, kartu QR PDF ukuran KTP dan PNG.
+- Administrasi: pengaturan sekolah, hari libur, unggah logo, akun staf, penugasan wali kelas.
+- Absensi kelas dan rekap masih berupa layar yang jujur belum tersedia.
+
+## Capabilities and Constraints
+
+Yang sudah ada: masuk, bootstrap, shell, beranda, pindai, data siswa, administrasi, placeholder absensi dan rekap.
+
+Yang belum ada dan tidak boleh ditampilkan seolah sudah jalan: koreksi wali kelas, tabel absensi nyata, rekap, ekspor XLSX, PDF laporan, flyer JPG.
+
+Batasan teknis yang harus tetap: React + Hono, kontrak API, RBAC, aturan absensi, impor XLSX, kartu QR, perilaku pemindai. Lambang persegi `public/brand/logo-smp-1-dawe-square.jpg` adalah merek sekolah, favicon, cadangan BrandMark, dan cadangan kartu QR. Logo landscape PRIMA belum ada. Jangan membuat tiruannya.
+
+Teks antarmuka memakai Bahasa Indonesia lugas dan menyapa staf dengan "Anda". Tanggal seperti "4 Juni 2026". Jam seperti "10.00".
+
+Data contoh di layar, log, tangkapan, dan video harus fiktif.
+
+Inferensi sesi ini: aplikasi dipakai di luar ruangan dan di kelas, jadi antarmuka terang. Palet navy sekolah `#14496b` dipertahankan kecuali dunia visual yang dikunci menggantinya dengan palet yang didokumentasikan dari sekolah. Plus Jakarta Sans dan Hugeicons dipertahankan karena sudah self-hosted dan menjadi keputusan brief.
+
+## Brand Commitments
+
+- Nama produk: PRIMA Absensi
+- Sekolah: SMP Negeri 1 Dawe Kudus
+- Lambang persegi resmi di `public/brand/logo-smp-1-dawe-square.jpg`
+- Logo landscape PRIMA masih menunggu berkas asli dari pengguna
+- Suara: Bahasa Indonesia lugas, sapaan "Anda", sentence case
+- Jangan mengarang testimoni, logo pelanggan, atau angka pemakaian
+
+## Evidence on Hand
+
+- Lambang persegi: `public/brand/logo-smp-1-dawe-square.jpg`, `public/favicon.png`, `public/apple-touch-icon.png`
+- Font: `public/fonts/plus-jakarta-sans-latin.woff2` dan `plus-jakarta-sans-latin-ext.woff2`
+- Logo landscape PRIMA: tidak ada
+- Testimoni, angka pemakaian, foto siswa atau staf: tidak ada dan tidak boleh dikarang
+
+## Product Principles
+
+1. Tugas staf lebih dulu daripada hiasan. Guru piket harus membaca hasil pindai sambil siswa berikutnya maju.
+2. Satu catatan per siswa per hari. Status dan alasan harus jujur.
+3. Siswa tidak memakai aplikasi. Data siswa hanya untuk staf yang berwenang.
+4. Layar yang belum selesai mengatakan belum tersedia. Jangan menampilkan tabel atau angka palsu.
+5. Merek sekolah memakai berkas resmi. Model gambar tidak mengganti lambang, QR, atau foto.
+
+## Accessibility & Inclusion
+
+Target sentuh harus bisa dipakai di HP. Fokus keyboard harus terlihat. Kontras teks isi minimal 4.5:1. Status kehadiran dibedakan dengan teks dan ikon, bukan warna saja. Hormati `prefers-reduced-motion`.

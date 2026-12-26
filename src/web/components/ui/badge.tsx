@@ -8,9 +8,9 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "border-border bg-muted text-foreground",
-        success: "border-emerald-700/20 bg-emerald-50 text-emerald-900",
-        warning: "border-amber-700/25 bg-amber-50 text-amber-950",
-        danger: "border-rose-700/20 bg-rose-50 text-rose-900",
+        success: "border-status-present/25 bg-emerald-50 text-status-present",
+        warning: "border-status-late/30 bg-amber-50 text-status-late",
+        danger: "border-status-reject/25 bg-rose-50 text-status-reject",
       },
     },
     defaultVariants: {

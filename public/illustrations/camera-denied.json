@@ -1,0 +1,10 @@
+{
+  "id": "camera-denied",
+  "promptFile": "out/illustration/prompts/camera-denied.txt",
+  "prompt": "Buat 1 ilustrasi untuk aplikasi absensi sekolah PRIMA Absensi, SMP Negeri 1 Dawe Kudus.\n\nKEBUTUHAN\ncamera-denied. Membantu guru piket memahami kamera ditolak dan langkah berikutnya adalah mengizinkan kamera atau mencatat NISN manual.\n\nSUBJEK\nKamera kecil yang tertutup, di samping kartu identitas kosong tanpa foto dan tanpa kode QR. Tidak ada orang.\n\nGAYA\nIlustrasi datar yang tenang, kecil, untuk layar kerja siang hari. Teks antarmuka tetap menjadi arahan utama.\n\nWARNA\nLatar terang. Aksen utama navy sekolah sekitar #14496b. Satu aksen saja. Tanpa gradien ungu, tanpa neon.\n\nKOMPOSISI\n1:1. Subjek di tengah. Sisakan ruang kosong.\n\nTEKS\nJangan tulis kata, huruf, angka, NISN, atau label di dalam gambar.\n\nLARANGAN\nJangan gambar lambang sekolah, logo PRIMA, kode QR yang terbaca, wajah siswa atau guru, tangkapan layar aplikasi.\n\nKELUARAN\nSatu gambar utuh, siap dipakai kecil di samping pesan kamera ditolak.",
+  "tool": "Grok Image",
+  "date": "2026-12-26",
+  "aspectRatio": "1:1",
+  "acceptedDraft": "out/illustration/drafts/camera-denied/camera-denied-c.png",
+  "surfaces": ["/scan camera permission denied"]
+}

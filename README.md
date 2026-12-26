@@ -28,7 +28,7 @@ Gunakan Node.js `>=26.0.0` dan `pnpm >=10`.
    pnpm dev
    ```
 
-Halaman utama memeriksa endpoint `/api/health` melalui Hono RPC untuk memverifikasi koneksi Worker, binding R2 lokal, dan kelengkapan variabel lingkungan tanpa mengekspos nilai secret ke browser.
+Setelah masuk, beranda menampilkan tugas sesuai peran. Guru piket diarahkan ke pindai QR. Halaman masuk menjelaskan bahwa siswa tidak memakai aplikasi ini.
 
 ## Perintah Utama
 
@@ -68,3 +68,5 @@ Seluruh 13 secret berikut sudah terpasang di GitHub Repository Secrets `akubapak
 - [Bahasa Indonesia lugas untuk UI](.agents/skills/bahasa-indonesia-plain/SKILL.md)
 - [Agen ilustrasi dan visual](.agents/illustration/SKILL.md)
 - [Prompt perombakan UI](docs/agent/prompts/ui-overhaul.md)
+- [Catatan rilis staf](changelog/gerbang-pagi.mdx)
+- [Gambar catatan rilis](docs/changelog_images.md)

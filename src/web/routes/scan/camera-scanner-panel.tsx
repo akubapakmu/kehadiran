@@ -254,7 +254,7 @@ export function CameraScannerPanel({
       <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4">
         <div className="space-y-0.5">
           <h2 id={headingId} className="text-lg font-semibold tracking-tight text-foreground">
-            Kamera Pemindai QR
+            Kamera pemindai QR
           </h2>
           <p className="text-sm text-muted-foreground">
             Arahkan kartu QR siswa (NISN 10 digit) ke tengah bingkai kamera.
@@ -354,13 +354,21 @@ export function CameraScannerPanel({
             role="alert"
             className="absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-y-auto px-6 py-5 text-center text-primary-foreground"
           >
-            <HugeiconsIcon
-              icon={AlertCircleIcon}
-              size={30}
-              strokeWidth={2}
-              aria-hidden="true"
-              className="shrink-0 text-amber-300"
-            />
+            {cameraError.code === "PERMISSION_DENIED" ? (
+              <img
+                src="/illustrations/camera-denied.png"
+                alt="Kamera tertutup di samping kartu kosong tanpa foto."
+                className="size-20 rounded-lg bg-surface object-cover"
+              />
+            ) : (
+              <HugeiconsIcon
+                icon={AlertCircleIcon}
+                size={30}
+                strokeWidth={2}
+                aria-hidden="true"
+                className="shrink-0 text-amber-300"
+              />
+            )}
             <div className="max-w-md space-y-1.5">
               <p className="text-base font-semibold">{cameraError.title}</p>
               <p className="text-xs leading-relaxed text-primary-foreground/85">

@@ -23,16 +23,16 @@ Worker memeriksa izin pada setiap operasi, termasuk pembacaan dan ekspor. Akses 
 
 ## Layar utama
 
-| Layar         | Fungsi                                                                                                                                                                                                                           |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Masuk         | Form username dan kata sandi, tombol Masuk dengan Google, serta status akses akun staf.                                                                                                                                          |
-| Pindai QR     | Tombol Mulai kamera, pratinjau webcam laptop atau kamera HP, dan hasil siswa, kelas, jam, serta status. Pilih kamera jika ada beberapa perangkat. Tombol Berhenti menutup kamera. Formulir Catat manual meminta NISN dan alasan. |
-| Absensi kelas | Tabel catatan dengan pengurutan dan filter. Wali kelas dapat membuka formulir koreksi dengan alasan.                                                                                                                             |
-| Data siswa    | Pencarian siswa, pengelolaan kelas, templat XLSX, pratinjau impor, dan keluaran QR yang disepakati.                                                                                                                              |
-| Rekap         | Tabel ringkasan per tanggal, kelas, dan status. Pengguna dapat memilih PDF atau flyer JPG harian sesuai izin.                                                                                                                    |
-| Administrasi  | Pengaturan sekolah, akun staf, username, email Google yang diizinkan, dan penugasan wali kelas.                                                                                                                                  |
+| Layar         | Fungsi                                                                                                                                                                                                                                                                       |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Masuk         | Form username dan kata sandi, tombol Masuk dengan Google, serta status akses akun staf. Halaman ini juga menjelaskan bahwa siswa tidak masuk ke aplikasi.                                                                                                                    |
+| Pindai QR     | Tombol Mulai kamera, pratinjau webcam laptop atau kamera HP, dan hasil siswa, kelas, jam, serta status. Di HP, hasil tampil lebih dulu. Pilih kamera jika ada beberapa perangkat. Tombol Berhenti menutup kamera. Formulir catat NISN secara manual meminta NISN dan alasan. |
+| Absensi kelas | Tabel catatan dengan pengurutan dan filter. Wali kelas dapat membuka formulir koreksi dengan alasan.                                                                                                                                                                         |
+| Data siswa    | Pencarian siswa, pengelolaan kelas, templat XLSX, pratinjau impor, dan keluaran QR yang disepakati.                                                                                                                                                                          |
+| Rekap         | Tabel ringkasan per tanggal, kelas, dan status. Pengguna dapat memilih PDF atau flyer JPG harian sesuai izin.                                                                                                                                                                |
+| Administrasi  | Pengaturan sekolah, akun staf, username, email Google yang diizinkan, dan penugasan wali kelas.                                                                                                                                                                              |
 
-Layar pindai bisa dipakai dengan satu tangan di HP dan dapat menampung pratinjau yang lebih lebar di laptop. Letakkan hasil dekat pratinjau kamera agar petugas dapat membacanya sambil menyiapkan siswa berikutnya. Gunakan teks dan ikon untuk membedakan hasil. Sampaikan perubahan hasil melalui area status yang dapat dibaca pembaca layar.
+Layar pindai bisa dipakai dengan satu tangan di HP dan dapat menampung pratinjau yang lebih lebar di laptop. Di HP, hasil nama, kelas, dan status tampil lebih dulu agar petugas dapat membacanya sambil menyiapkan siswa berikutnya. Gunakan teks dan ikon untuk membedakan hasil. Sampaikan perubahan hasil melalui area status yang dapat dibaca pembaca layar.
 
 ## Pemindaian dan koreksi
 

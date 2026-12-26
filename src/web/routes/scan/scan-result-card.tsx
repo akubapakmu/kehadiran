@@ -46,7 +46,10 @@ export function ScanResultCard({ feedback, isRetrying, onRetry }: ScanResultCard
       role="status"
       aria-live="polite"
       aria-atomic="true"
-      className={cn("rounded-xl border p-5 transition-colors sm:p-6", surfaceClassName)}
+      className={cn(
+        "rounded-2xl border p-5 shadow-[0_10px_30px_rgba(16,36,50,0.08)] transition-colors sm:p-7",
+        surfaceClassName,
+      )}
     >
       {feedback.kind === "idle" && (
         <div className="flex items-start gap-3.5">
@@ -114,7 +117,7 @@ export function ScanResultCard({ feedback, isRetrying, onRetry }: ScanResultCard
           </div>
 
           <div className="space-y-1">
-            <h2 className="text-2xl font-bold leading-tight tracking-tight">
+            <h2 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
               {feedback.entry.studentName}
             </h2>
             <p
@@ -141,7 +144,7 @@ export function ScanResultCard({ feedback, isRetrying, onRetry }: ScanResultCard
                 Jam datang:{" "}
               </span>
               <strong className="text-base font-bold tabular-nums">
-                {feedback.entry.arrivalTime ?? "--:--"}
+                {(feedback.entry.arrivalTime ?? "--:--").replace(":", ".")}
               </strong>
             </div>
             <span
@@ -150,7 +153,7 @@ export function ScanResultCard({ feedback, isRetrying, onRetry }: ScanResultCard
                 feedback.entry.status === "late" ? "text-amber-900" : "text-emerald-900",
               )}
             >
-              Batas tepat waktu {feedback.entry.lateThresholdTime}
+              Batas tepat waktu {feedback.entry.lateThresholdTime.replace(":", ".")}
             </span>
           </div>
 
@@ -187,7 +190,7 @@ export function ScanResultCard({ feedback, isRetrying, onRetry }: ScanResultCard
           </div>
 
           <div className="space-y-1">
-            <h2 className="text-2xl font-bold leading-tight tracking-tight text-foreground">
+            <h2 className="text-4xl font-bold leading-tight tracking-tight text-foreground sm:text-5xl">
               {feedback.entry.studentName}
             </h2>
             <p className="text-lg font-semibold text-foreground/90">
@@ -201,7 +204,7 @@ export function ScanResultCard({ feedback, isRetrying, onRetry }: ScanResultCard
           <p className="border-t border-border pt-3 text-sm leading-relaxed text-muted-foreground">
             Siswa ini sudah tercatat hari ini pada pukul{" "}
             <strong className="font-semibold tabular-nums text-foreground">
-              {feedback.entry.arrivalTime ?? "--:--"}
+              {(feedback.entry.arrivalTime ?? "--:--").replace(":", ".")}
             </strong>{" "}
             ({ATTENDANCE_STATUS_LABELS[feedback.entry.status]}). Catatan awal dipertahankan tanpa
             perubahan.

@@ -1,0 +1,10 @@
+{
+  "id": "holiday",
+  "promptFile": "out/illustration/prompts/holiday.txt",
+  "prompt": "Buat 1 ilustrasi untuk aplikasi absensi sekolah PRIMA Absensi, SMP Negeri 1 Dawe Kudus.\n\nKEBUTUHAN\nholiday. Membantu guru piket memahami bahwa hari ini libur dan pencatatan ditolak.\n\nSUBJEK\nHalaman sekolah yang sepi di pagi hari, gerbang tertutup, tanpa orang dan tanpa tulisan.\n\nGAYA\nIlustrasi datar yang tenang untuk layar kerja siang hari. Sesuai dunia Gerbang pagi.\n\nWARNA\nLatar terang. Aksen utama navy sekolah sekitar #14496b. Satu aksen saja. Tanpa gradien ungu, tanpa neon.\n\nKOMPOSISI\n16:9. Subjek di tengah. Sisakan ruang kosong.\n\nTEKS\nJangan tulis kata, huruf, angka, NISN, atau label di dalam gambar.\n\nLARANGAN\nJangan gambar lambang sekolah, logo PRIMA, kode QR, wajah siswa atau guru, tangkapan layar aplikasi.\n\nKELUARAN\nSatu gambar utuh untuk banner hari libur.",
+  "tool": "Grok Image",
+  "date": "2026-12-26",
+  "aspectRatio": "16:9",
+  "acceptedDraft": "out/illustration/drafts/holiday/holiday-c.png",
+  "surfaces": ["/scan holiday or non-school-day banner"]
+}

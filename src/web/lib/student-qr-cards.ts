@@ -437,7 +437,7 @@ export async function renderStudentQrCardPngBytes(options: {
 
   ctx.fillStyle = "#465d6e";
   ctx.font = `600 23px ${fontFamily}`;
-  const qrCaption = "Pindai QR Kehadiran";
+  const qrCaption = "Pindai QR kehadiran";
   const captionWidth = ctx.measureText(qrCaption).width;
   ctx.fillText(qrCaption, qrBoxX + (qrBoxSize - captionWidth) / 2, qrBoxY + qrBoxSize + 44);
 
@@ -568,13 +568,13 @@ export async function downloadStudentQrPdfSheet(options: {
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(9.5);
     pdf.setTextColor(16, 36, 50);
-    pdf.text(`${school.schoolName} — Kartu QR Kehadiran Siswa`, 16.4, 12.5);
+    pdf.text(`${school.schoolName} — Kartu QR kehadiran siswa`, 16.4, 12.5);
 
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(8);
     pdf.setTextColor(70, 93, 110);
     pdf.text(
-      `Tahun Ajaran ${school.academicYear} · Ukuran standar 85,6 x 54 mm · Halaman ${pageIndex + 1} dari ${totalPages}`,
+      `Tahun ajaran ${school.academicYear} · Ukuran standar 85,6 x 54 mm · Halaman ${pageIndex + 1} dari ${totalPages}`,
       16.4,
       17,
     );
@@ -692,7 +692,7 @@ export async function downloadStudentQrPdfSheet(options: {
       pdf.setFont("helvetica", "normal");
       pdf.setFontSize(6);
       pdf.setTextColor(70, 93, 110);
-      pdf.text("Pindai QR Kehadiran", qrBoxX + qrBoxSize / 2, qrBoxY + qrBoxSize + 3.6, {
+      pdf.text("Pindai QR kehadiran", qrBoxX + qrBoxSize / 2, qrBoxY + qrBoxSize + 3.6, {
         align: "center",
       });
 

@@ -74,3 +74,10 @@ export function formatSchoolDateLong(dateKey: string, weekday: Weekday): string 
 
   return `${WEEKDAY_LABELS[weekday]}, ${dayNumber} ${monthName} ${year}`;
 }
+
+export function formatSchoolTime(value: string | null | undefined): string {
+  if (!value) {
+    return "--.--";
+  }
+  return value.replace(":", ".");
+}
