@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DEFAULT_SQUARE_LOGO_SRC } from "@/lib/brand-assets";
 import { cn } from "@/lib/utils";
 
 interface BrandMarkProps {
@@ -18,8 +19,8 @@ function getAssetUrl(key: string | null | undefined): string | null {
 }
 
 /**
- * Menampilkan logo asli sekolah dari R2 bila sudah diunggah Admin,
- * dengan fallback mark geometris PRIMA SMP 1 Dawe Kudus.
+ * Menampilkan logo R2 bila Admin sudah mengunggahnya.
+ * Jika belum, memakai lambang persegi SMP 1 Dawe yang tersimpan di repo.
  */
 export function BrandMark({
   schoolName = "SMP Negeri 1 Dawe Kudus",
@@ -29,15 +30,16 @@ export function BrandMark({
   className,
 }: BrandMarkProps) {
   const [imageError, setImageError] = useState(false);
-  const candidateUrl =
+  const uploadedUrl =
     variant === "landscape"
       ? getAssetUrl(logoLandscapeKey) || getAssetUrl(logoSquareKey)
       : getAssetUrl(logoSquareKey);
+  const logoSrc = !imageError && uploadedUrl ? uploadedUrl : DEFAULT_SQUARE_LOGO_SRC;
 
-  if (variant === "landscape" && candidateUrl && !imageError && logoLandscapeKey) {
+  if (variant === "landscape" && logoLandscapeKey && uploadedUrl && !imageError) {
     return (
       <img
-        src={candidateUrl}
+        src={uploadedUrl}
         alt={`PRIMA ${schoolName}`}
         className={cn("h-12 w-auto max-w-[16rem] object-contain", className)}
         onError={() => setImageError(true)}
@@ -47,31 +49,18 @@ export function BrandMark({
 
   return (
     <div className={cn("flex items-center gap-3", className)}>
-      {candidateUrl && !imageError ? (
-        <img
-          src={candidateUrl}
-          alt=""
-          className="size-10 shrink-0 rounded-lg border border-border bg-surface object-contain p-1"
-          onError={() => setImageError(true)}
-        />
-      ) : (
-        <svg
-          width="40"
-          height="40"
-          viewBox="0 0 40 40"
-          fill="none"
-          aria-hidden="true"
-          className="size-10 shrink-0"
-        >
-          <rect width="40" height="40" rx="10" fill="#14496b" />
-          <path
-            d="M11 12.5H21.25C25.2541 12.5 28.5 15.1863 28.5 18.5C28.5 21.8137 25.2541 24.5 21.25 24.5H15.5V29.5H11V12.5Z"
-            fill="#ffffff"
-          />
-          <rect x="15.5" y="16.2" width="5.4" height="4.6" rx="2.2" fill="#14496b" />
-          <circle cx="26.5" cy="27.2" r="2.7" fill="#7dd3fc" />
-        </svg>
-      )}
+      <img
+        src={logoSrc}
+        alt=""
+        width={48}
+        height={48}
+        className="size-12 shrink-0 rounded-lg border border-border bg-black object-contain"
+        onError={() => {
+          if (logoSrc !== DEFAULT_SQUARE_LOGO_SRC) {
+            setImageError(true);
+          }
+        }}
+      />
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold tracking-tight text-foreground">
           PRIMA Absensi

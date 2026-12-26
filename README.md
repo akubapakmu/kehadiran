@@ -13,7 +13,7 @@ Aplikasi absensi kedatangan siswa berbasis QR NISN. Guru piket memindai QR denga
 
 ## Menjalankan Secara Lokal
 
-Gunakan Node.js `>=22.19.0` dan `pnpm >=10`.
+Gunakan Node.js `>=26.0.0` dan `pnpm >=10`.
 
 1. Salin berkas contoh konfigurasi lokal (keduanya diabaikan oleh Git):
 
