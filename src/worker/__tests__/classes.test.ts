@@ -1,7 +1,7 @@
 import { exportPKCS8, generateKeyPair } from "jose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ClassSummary, StudentRecord } from "../../shared/students.ts";
-import app from "../index.ts";
+import { app } from "../index.ts";
 import {
   clearGoogleTokenCache,
   decodeFirestoreFields,

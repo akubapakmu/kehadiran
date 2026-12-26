@@ -9,7 +9,7 @@ import type {
 import type { StaffRole } from "../../shared/domain.ts";
 import { DEFAULT_SCHOOL_SETTINGS, type HomeroomAssignment } from "../../shared/schemas.ts";
 import type { ClassRecord, StudentNisnIndexDoc, StudentRecord } from "../../shared/students.ts";
-import app from "../index.ts";
+import { app } from "../index.ts";
 import type { StoredStaffDoc } from "../lib/auth.ts";
 import {
   clearGoogleTokenCache,

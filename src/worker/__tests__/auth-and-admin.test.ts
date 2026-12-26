@@ -1,6 +1,6 @@
 import { exportJWK, exportPKCS8, generateKeyPair, SignJWT } from "jose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import app from "../index.ts";
+import { app } from "../index.ts";
 import { clearFirebaseJwksCache } from "../lib/firebase-auth.ts";
 import {
   clearGoogleTokenCache,

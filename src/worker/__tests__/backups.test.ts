@@ -9,14 +9,13 @@ import {
 import type { StaffRole } from "../../shared/domain.ts";
 import { DEFAULT_SCHOOL_SETTINGS, type HolidayEntry } from "../../shared/schemas.ts";
 import type { ClassRecord, StudentNisnIndexDoc, StudentRecord } from "../../shared/students.ts";
-import { app } from "../index.ts";
+import { app, scheduled } from "../index.ts";
 import type { StoredClassAssignmentDoc, StoredStaffDoc } from "../lib/auth.ts";
 import {
   clearGoogleTokenCache,
   decodeFirestoreFields,
   encodeFirestoreFields,
   type FirestoreValue,
-  type FirestoreWrite,
   type StructuredQuery,
 } from "../lib/firestore.ts";
 import { CSRF_HEADER_NAME, createSessionToken, SESSION_COOKIE_NAME } from "../lib/session.ts";
@@ -53,7 +52,11 @@ function createMockR2Bucket(): {
   const objects = new Map<string, { data: ArrayBuffer; metadata?: R2HTTPMetadata }>();
 
   const bucket = {
-    put: async (key: string, value: ArrayBuffer | ArrayBufferView | string, opts?: R2PutOptions) => {
+    put: async (
+      key: string,
+      value: ArrayBuffer | ArrayBufferView | string,
+      opts?: R2PutOptions,
+    ) => {
       const buffer =
         value instanceof ArrayBuffer
           ? value.slice(0)
@@ -178,10 +181,7 @@ describe("Backup API (/api/admin/backups) cadangan data sekolah", () => {
       endDate: null,
       active: true,
     };
-    putDoc(
-      `classAssignments/${assignment.id}`,
-      assignment as unknown as Record<string, unknown>,
-    );
+    putDoc(`classAssignments/${assignment.id}`, assignment as unknown as Record<string, unknown>);
 
     const student: StudentRecord = {
       id: "stu-aisyah",
@@ -508,5 +508,58 @@ describe("Backup API (/api/admin/backups) cadangan data sekolah", () => {
       env,
     );
     expect(unknownFile.status).toBe(400);
+  });
+
+  it("membuat cadangan harian sekali dan menghapus cadangan yang melewati 3 tahun", async () => {
+    const oldManifest = {
+      id: "harian-2020-01-01",
+      createdAt: "2020-01-01T15:00:00.000Z",
+      schoolDate: "2020-01-01",
+      trigger: "scheduled",
+      actorUid: null,
+      actorName: null,
+      academicYear: "2019/2020",
+      schoolName: "SMP Negeri 1 Dawe Kudus",
+      counts: {
+        staff: 1,
+        students: 1,
+        classes: 1,
+        classAssignments: 0,
+        holidays: 0,
+        attendanceEntries: 0,
+        attendanceChanges: 0,
+      },
+      files: [
+        {
+          name: "manifest.json",
+          contentType: "application/json; charset=utf-8",
+          bytes: 1,
+        },
+      ],
+    };
+    const oldKey = "backups/harian-2020-01-01/manifest.json";
+    r2Objects.set(oldKey, {
+      data: new TextEncoder().encode(`${JSON.stringify(oldManifest)}\n`).buffer,
+    });
+
+    const controller = { scheduledTime: Date.now(), cron: "0 15 * * *" } as ScheduledController;
+    const execution = {
+      waitUntil: () => undefined,
+      passThroughOnException: () => undefined,
+    } as unknown as ExecutionContext;
+
+    await scheduled(controller, env, execution);
+
+    const dailyKey = "backups/harian-2026-12-26/snapshot.json";
+    expect(r2Objects.has(dailyKey)).toBe(true);
+    const snapshotText = new TextDecoder().decode(r2Objects.get(dailyKey)?.data);
+    expect(snapshotText).toContain("Aisyah Putri Ramadhani");
+    expect(r2Objects.has(oldKey)).toBe(false);
+
+    const beforeReuse = r2Objects.get("backups/harian-2026-12-26/manifest.json")?.data.byteLength;
+    await scheduled(controller, env, execution);
+    expect(r2Objects.get("backups/harian-2026-12-26/manifest.json")?.data.byteLength).toBe(
+      beforeReuse,
+    );
   });
 });

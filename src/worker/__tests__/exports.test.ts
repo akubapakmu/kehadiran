@@ -11,7 +11,7 @@ import type {
   StudentNisnIndexDoc,
   StudentRecord,
 } from "../../shared/students.ts";
-import app from "../index.ts";
+import { app } from "../index.ts";
 import type { StoredClassAssignmentDoc, StoredStaffDoc } from "../lib/auth.ts";
 import {
   clearGoogleTokenCache,
