@@ -2,7 +2,7 @@
 
 Tempel seluruh blok di bawah ke sesi baru. Prompt ini merombak tampilan repo mengikuti skill di `.agents/skills/` dan agen ilustrasi di `.agents/illustration/`.
 
-````text
+```text
 You are implementing a full visual and product-surface overhaul of the school attendance app in this repository.
 
 Repository: arumiworks/kehadiran (also referenced as akubapakmu/kehadiran in older docs).
@@ -117,9 +117,7 @@ Follow `docs/agent/README.md`. Create a feature branch.
 
 Run Impeccable setup exactly as the skill requires:
 
-```bash
-.agents/skills/impeccable/scripts/impeccable context
-````
+    .agents/skills/impeccable/scripts/impeccable context
 
 There is no `PRODUCT.md` and no `DESIGN.md` until this session writes them. Follow Impeccable `init`, then new-work for a replacement visual world. This request is a redesign of the whole product UI.
 
@@ -261,13 +259,11 @@ Update `README.md`, `docs/agent/CONTEXT.md`, `docs/agent/PROGRESS.md`, `docs/age
 
 Run and report actual results:
 
-```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
-.agents/skills/impeccable/scripts/impeccable detect --json --changed
-```
+    pnpm lint
+    pnpm typecheck
+    pnpm test
+    pnpm build
+    .agents/skills/impeccable/scripts/impeccable detect --json --changed
 
 Browser-check, with fictional data:
 
@@ -302,5 +298,4 @@ If Firebase, camera, or image generation cannot be exercised, say exactly what w
 - Building ABS-08 or ABS-09
 - Publishing marketing claims the school did not provide
 - Using generated images as QR codes, student photos, or attendance charts
-```
 ```
