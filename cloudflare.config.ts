@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from "cf/config";
+import { bindings, defineConfig, triggers } from "cf/config";
 import * as entrypoint from "./src/worker/index.ts" with { type: "cf-worker" };
 
 const r2BucketName = process.env.R2_BUCKET_NAME?.trim() || "spensada-kehadiran-local";
@@ -8,6 +8,7 @@ export default defineConfig(() => ({
     name: "spensada-kehadiran",
     compatibilityDate: "2026-12-20",
     entrypoint,
+    triggers: [triggers.scheduled({ schedule: "0 15 * * *" })],
     assets: {
       notFoundHandling: "single-page-application",
       runWorkerFirst: ["/api", "/api/*"],

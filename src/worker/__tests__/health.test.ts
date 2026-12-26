@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import app from "../index.ts";
+import { app } from "../index.ts";
 import { buildR2Key, getCacheControlForPrefix } from "../lib/r2.ts";
 
 describe("R2 helper", () => {

@@ -8,7 +8,7 @@ import type {
   StudentListResponse,
   StudentRecord,
 } from "../../shared/students.ts";
-import app from "../index.ts";
+import { app } from "../index.ts";
 import {
   clearGoogleTokenCache,
   decodeFirestoreFields,

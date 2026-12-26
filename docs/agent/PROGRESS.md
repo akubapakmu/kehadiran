@@ -217,3 +217,18 @@ Percobaan terakhir ke Google OAuth dan Firestore mendapat 403 dari proxy. Permin
 - Catatan rilis `changelog/absensi-rekap-ekspor.mdx` menjelaskan absensi kelas, koreksi, rekap, dan unduhan. Sampul ada di `public/changelog/absensi-rekap-ekspor/cover.png` dari rute `/cover/absensi-rekap-ekspor`. `changelog/gerbang-pagi.mdx` tidak lagi mengatakan absensi dan rekap belum tersedia. `PRODUCT.md` mencatat unduhan TU dan kepala sekolah, keputusan sampai D-51, serta sisa uji lapangan kamera, cetak sekolah, dan cadangan R2.
 - Pemeriksaan aktual: `pnpm lint`, `pnpm typecheck`, `pnpm test` 14 berkas 85/85, `pnpm build` lulus. `impeccable detect --json --changed`: `[]`.
 - Yang belum diuji: kamera fisik laptop dan HP, izin kamera sungguhan di perangkat sekolah, dua kamera fisik, serta tab tersembunyi alami di browser sekolah.
+
+## ABS-14 cadangan berkala data sekolah
+
+- Keputusan **D-53**: pengguna meminta sisa pekerjaan dicek dan tugas berikutnya dikerjakan. Cadangan berkala D-17 dan D-25 dikerjakan sebagai ABS-14.
+- Subagen paralel mengerjakan backend dan tab Administrasi di worktree terpisah. Koordinator menyatukan hasil di cabang `cursor/abs-14-cadangan-r2-fd60`.
+- Admin fiktif `uji.admin.abs10` membuka tab **Cadangan data**, membuat cadangan, dan mengunduh **Daftar siswa CSV**. Akun admin sungguhan tidak dipakai. Siswa fiktif Aisyah Putri Ramadhani, NISN 0091234561, ada di salinan cadangan.
+- TU fiktif `uji.tu.abs10` tidak melihat Administrasi. Membuka `/admin` menampilkan "Halaman ini tidak bisa dibuka." API cadangan menjawab 403.
+- Cadangan harian memakai jadwal 22.00 Asia/Jakarta. Cadangan yang lebih tua dari 1095 hari dihapus. Pemulihan otomatis belum dibuat.
+- Kontrak cadangan tinggal di `src/shared/domain.ts` karena server pengembangan belum memuat berkas bersama yang baru. `src/shared/backups.ts` mengekspor ulang kontrak itu.
+- Pemeriksaan aktual:
+  - `pnpm lint`, `pnpm typecheck`, `pnpm test` 16 berkas 93/93, `pnpm build`: lulus setelah uji cadangan harian ditambah.
+  - `impeccable detect --json --changed`: `[]`.
+  - API live: login admin 200, daftar cadangan 200, unduhan CSV 200 berisi Aisyah Putri Ramadhani dan NISN 0091234561. Login TU 200, daftar cadangan 403.
+  - Browser desktop 1280x800 dan mobile 390x844: tab Cadangan data terlihat, cadangan dibuat, CSV diunduh, fokus keyboard terlihat, halaman HP tidak meluber horizontal. TU ditolak di `/admin`.
+- Yang belum dikerjakan: pemulihan data dari cadangan, uji lapangan kamera laptop dan HP, serta pemeriksaan hasil cetak di sekolah.

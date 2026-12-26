@@ -52,7 +52,7 @@ export function HomePage({ session }: HomePageProps) {
     {
       to: "/admin",
       label: "Administrasi sekolah",
-      description: "Atur jam batas hadir, hari libur, akun staf, dan logo sekolah.",
+      description: "Atur jam batas hadir, hari libur, akun staf, logo sekolah, dan cadangan data.",
       icon: Settings02Icon,
       roles: ["admin"] as const,
     },
