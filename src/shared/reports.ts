@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AttendanceVisibleClassSchema } from "./attendance.ts";
+import { ListLimitQuerySchema } from "./exports.ts";
 import { AcademicYearSchema, DateKeySchema } from "./schemas.ts";
 import { SortDirectionSchema } from "./students.ts";
 
@@ -28,11 +29,7 @@ export const AttendanceReportQuerySchema = z.object({
   sort: AttendanceReportSortFieldSchema.optional(),
   dir: SortDirectionSchema.optional(),
   cursor: z.string().trim().max(512).optional(),
-  limit: z
-    .string()
-    .trim()
-    .regex(/^\d+$/, "Batas jumlah baris harus berupa angka bulat positif.")
-    .optional(),
+  limit: ListLimitQuerySchema,
 });
 export type AttendanceReportQuery = z.infer<typeof AttendanceReportQuerySchema>;
 

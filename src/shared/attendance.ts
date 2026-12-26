@@ -7,6 +7,7 @@ import {
   NisnSchema,
   WeekdaySchema,
 } from "./domain.ts";
+import { ListLimitQuerySchema } from "./exports.ts";
 import { AcademicYearSchema, DateKeySchema, TimeHHmmSchema } from "./schemas.ts";
 import { SortDirectionSchema } from "./students.ts";
 
@@ -146,11 +147,7 @@ export const AttendanceListQuerySchema = z.object({
   sort: AttendanceListSortFieldSchema.optional(),
   dir: SortDirectionSchema.optional(),
   cursor: z.string().trim().max(512).optional(),
-  limit: z
-    .string()
-    .trim()
-    .regex(/^\d+$/, "Batas jumlah baris harus berupa angka bulat positif.")
-    .optional(),
+  limit: ListLimitQuerySchema,
 });
 export type AttendanceListQuery = z.infer<typeof AttendanceListQuerySchema>;
 
