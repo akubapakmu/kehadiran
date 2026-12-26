@@ -72,3 +72,17 @@ export function todayDateKey(timezone: string): string {
     day: "2-digit",
   }).format(new Date());
 }
+
+/** Label waktu pembuatan berkas, misalnya 17 Agustus 2026, 10.00. */
+export function formatGeneratedAtLabel(timezone: string): string {
+  const dateKey = todayDateKey(timezone);
+  const time = new Intl.DateTimeFormat("en-GB", {
+    timeZone: timezone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  })
+    .format(new Date())
+    .replace(":", ".");
+  return `${formatReportDate(dateKey)}, ${time}`;
+}

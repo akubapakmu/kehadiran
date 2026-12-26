@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { MePayload } from "@/lib/auth";
+import { ReportExportPanel } from "./reports/export-panel";
 import { fetchAttendanceReport } from "./reports/fetch-attendance-report";
 import {
   formatReportDate,
@@ -173,7 +174,7 @@ export function ReportsPage({ session }: { session: MePayload }) {
           dan NISN siswa tidak ditampilkan di rekap ini.
         </p>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Unduhan laporan belum tersedia.
+          Anda dapat mengunduh Excel, PDF, atau flyer JPG sesuai filter di halaman ini.
         </p>
       </header>
 
@@ -348,6 +349,23 @@ export function ReportsPage({ session }: { session: MePayload }) {
           : ". Semua kelas yang boleh Anda lihat"}
         .
       </p>
+
+      <ReportExportPanel
+        session={session}
+        periodMode={periodMode}
+        dateKey={dateKey}
+        fromDate={fromDate}
+        toDate={toDate}
+        classFilter={classFilter}
+        classLabel={
+          classFilter === "all"
+            ? "Semua kelas"
+            : `Kelas ${classOptions.find((item) => item.classId === classFilter)?.className ?? classFilter}`
+        }
+        sortField={sortField}
+        sortDir={sortDir}
+        filterError={filterError}
+      />
 
       <p role="status" className="sr-only">
         {sortAnnouncement}
