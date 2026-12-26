@@ -1,3 +1,4 @@
+import { isLastSchoolDayOfMonth } from "../../shared/domain.ts";
 import { createWorkerFirestore } from "./auth.ts";
 import {
   BACKUP_STORAGE_UNAVAILABLE_MESSAGE,
@@ -5,9 +6,10 @@ import {
   resolveBackupStorage,
 } from "./backup-store.ts";
 import type { WorkerEnvInput } from "./env.ts";
+import { formatSchoolDateKey, loadSchoolSettings } from "./school-data.ts";
 
 export async function handleScheduledBackup(
-  _controller: ScheduledController,
+  controller: ScheduledController,
   env: WorkerEnvInput,
   _ctx: ExecutionContext,
 ): Promise<void> {
@@ -19,14 +21,21 @@ export async function handleScheduledBackup(
 
   const firestore = createWorkerFirestore(env);
   if (!firestore) {
-    console.error("Koneksi data sekolah belum siap. Cadangan harian dilewati.");
+    console.error("Koneksi data sekolah belum siap. Cadangan bulanan dilewati.");
     return;
   }
 
+  const now = new Date(controller.scheduledTime || Date.now());
+
   try {
-    await createScheduledBackup({ firestore, storage, now: new Date() });
+    const settings = await loadSchoolSettings(firestore);
+    const schoolDate = formatSchoolDateKey(now, settings.timezone);
+    if (!isLastSchoolDayOfMonth(schoolDate)) {
+      return;
+    }
+    await createScheduledBackup({ firestore, storage, now });
   } catch (error) {
     const message = error instanceof Error ? error.message : "unknown";
-    console.error("Cadangan harian gagal diselesaikan.", message);
+    console.error("Cadangan bulanan gagal diselesaikan.", message);
   }
 }

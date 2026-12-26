@@ -1,12 +1,12 @@
-# Worker Secrets untuk pengembangan lokal (salin ke .dev.vars; JANGAN pernah commit .dev.vars)
-# Format JSON satu baris dari Firebase Service Account (sama dengan secret GitHub FIREBASE_SERVICE_ACCOUNT_JSON)
+# Worker secrets for local development (copy to .dev.vars; NEVER commit .dev.vars)
+# One-line JSON from the Firebase service account (same as GitHub secret FIREBASE_SERVICE_ACCOUNT_JSON)
 FIREBASE_SERVICE_ACCOUNT_JSON=
 
-# Opsional: fallback Project ID jika FIREBASE_SERVICE_ACCOUNT_JSON belum diisi saat uji awal lokal
+# Optional: Project ID fallback if FIREBASE_SERVICE_ACCOUNT_JSON is not filled during early local tests
 FIREBASE_PROJECT_ID=
 
-# Diperlukan untuk login staf dengan username + kata sandi (Firebase Identity Toolkit REST API)
+# Required for staff username and password sign-in (Firebase Identity Toolkit REST API)
 FIREBASE_WEB_API_KEY=
 
-# Secret acak minimal 32 karakter untuk penandatanganan sesi & CSRF (mis. openssl rand -hex 32)
+# Random secret of at least 32 characters for session and CSRF signing (for example openssl rand -hex 32)
 SESSION_SECRET=

@@ -8,7 +8,7 @@ export default defineConfig(() => ({
     name: "spensada-kehadiran",
     compatibilityDate: "2026-12-20",
     entrypoint,
-    triggers: [triggers.scheduled({ schedule: "0 15 * * *" })],
+    triggers: [triggers.scheduled({ schedule: "0 15 28-31 * *" })],
     assets: {
       notFoundHandling: "single-page-application",
       runWorkerFirst: ["/api", "/api/*"],

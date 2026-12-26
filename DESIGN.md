@@ -1,7 +1,7 @@
 ---
 
 name: PRIMA Absensi
-description: Alat kerja staf SMP Negeri 1 Dawe Kudus untuk mencatat kedatangan siswa.
+description: Staff work tool for SMP Negeri 1 Dawe Kudus to record student arrival.
 colors:
 primary: "#14496b"
 primary-hover: "#0f3a56"
@@ -85,46 +85,46 @@ rounded: "{rounded.sm}"
 
 # Design System: PRIMA Absensi
 
-<!-- Token mengikuti layar Gerbang pagi yang sudah dipakai. -->
+<!-- Tokens follow the Gerbang pagi screens already in use. -->
 
 ## Overview
 
 **Creative North Star: "Gerbang pagi"**
 
-Staf memakai aplikasi ini di koridor yang terang dan di meja TU. Dunia visualnya adalah pemeriksaan kedatangan: satu siswa, nama yang terbaca dari jauh, kelas, dan status. Rel navigasi memakai navy sekolah. Bidang kerja tetap terang. Hasil pindai membesar; panel lain meredup sampai nama dan status terbaca.
+Staff use this app in a bright corridor and at the TU desk. The visual world is an arrival check: one student, a name readable from a distance, class, and status. The navigation rail uses school navy. The work surface stays light. The scan result grows; other panels recede until the name and status can be read.
 
-Plus Jakarta Sans tetap dipakai karena sudah di-host sendiri dan ditetapkan brief. Lambang persegi sekolah tetap menjadi merek navigasi. Logo landscape PRIMA dipakai di halaman masuk.
+Plus Jakarta Sans stays because it is self-hosted and required by the brief. The square school emblem stays the navigation brand. The PRIMA landscape logo is used on the sign-in page.
 
-Arah ini menolak situs pemasaran, konsol gelap, dan dasbor yang menumpuk kartu metrik.
+This direction rejects a marketing site, a dark console, and a dashboard stacked with metric cards.
 
 **Key Characteristics:**
 
-- UI terang untuk koridor dan kelas
-- Rel navy sekolah, bidang kerja putih
-- Hasil nama, kelas, dan status lebih besar daripada kontrol lain
-- Status kehadiran memakai warna dan teks
-- Sentence case, sapaan Anda
+- Light UI for corridor and classroom use
+- School navy rail, white work surface
+- Name, class, and status larger than other controls
+- Attendance status uses color and text
+- Sentence case, address staff as Anda
 
 ## Colors
 
-Palet sekolah: navy untuk merek dan tindakan utama, hijau untuk Hadir, jingga untuk Terlambat, merah untuk ditolak.
+School palette: navy for brand and primary action, green for Present, amber for Late, red for rejected.
 
 ### Primary
 
-- **Navy sekolah** (#14496b): rel navigasi, tombol utama, fokus.
+- **School navy** (#14496b): navigation rail, primary button, focus.
 
 ### Neutral
 
-- **Kabut koridor** (#eef3f6): latar halaman.
-- **Kertas kerja** (#ffffff): permukaan formulir, tabel, dan hasil.
-- **Tinta** (#102432): teks utama.
-- **Tinta redup** (#3d5566): teks sekunder, kontras minimal 4.5:1 di atas putih.
+- **Corridor mist** (#eef3f6): page background.
+- **Work paper** (#ffffff): form, table, and result surfaces.
+- **Ink** (#102432): primary text.
+- **Muted ink** (#3d5566): secondary text, contrast at least 4.5:1 on white.
 
 ### Named Rules
 
-**The Status Color Rule.** Hijau, jingga, dan merah hanya untuk status kehadiran atau galat. Jangan dipakai sebagai hiasan.
+**The Status Color Rule.** Green, amber, and red are only for attendance status or errors. Do not use them as decoration.
 
-**The Light Corridor Rule.** Halaman kerja tetap terang. Mode gelap tidak dipakai.
+**The Light Corridor Rule.** Work pages stay light. Dark mode is not used.
 
 ## Typography
 
@@ -132,62 +132,62 @@ Palet sekolah: navy untuk merek dan tindakan utama, hijau untuk Hadir, jingga un
 **Body Font:** Plus Jakarta Sans
 **Label Font:** Plus Jakarta Sans
 
-**The Scale First Rule.** Hierarki datang dari ukuran. Nama siswa pada hasil pindai jauh lebih besar daripada label.
+**The Scale First Rule.** Hierarchy comes from size. The student name on a scan result is much larger than a label.
 
 ### Hierarchy
 
-- **Display** (700, 3rem, 1.05): nama siswa pada hasil pindai.
-- **Headline** (700, 1.75rem, 1.2): judul halaman.
-- **Title** (600, 1.125rem, 1.35): judul bagian.
-- **Body** (400, 0.9375rem, 1.55): teks isi.
-- **Label** (600, 0.8125rem, 1.3): label formulir dan kolom.
+- **Display** (700, 3rem, 1.05): student name on a scan result.
+- **Headline** (700, 1.75rem, 1.2): page title.
+- **Title** (600, 1.125rem, 1.35): section title.
+- **Body** (400, 0.9375rem, 1.55): body text.
+- **Label** (600, 0.8125rem, 1.3): form and column labels.
 
 ## Layout
 
-Desktop memakai rel kiri 248px dan bidang kerja. HP memakai kepala lengket dan laci. Target sentuh minimal 44px. Jarak mengikuti kelipatan 8px. Tabel siswa tetap tabel karena TU membandingkan banyak baris.
+Desktop uses a 248px left rail and a work surface. Phone uses a sticky header and a drawer. Touch targets are at least 44px. Spacing follows multiples of 8px. The student list stays a table because TU compares many rows.
 
 ## Elevation & Depth
 
-Permukaan kerja datar dengan garis tepi. Bayangan hanya untuk hasil pindai yang sedang dibaca dan untuk dialog yang mengambang.
+Work surfaces are flat with a border. Shadow is only for a scan result being read and for a floating dialog.
 
 **Shadow Vocabulary**
 
-- **Hasil aktif** (`0 10px 30px rgba(16, 36, 50, 0.08)`): kartu hasil pindai.
-- **Dialog** (`0 16px 40px rgba(16, 36, 50, 0.16)`): panel yang menutupi halaman.
+- **Active result** (`0 10px 30px rgba(16, 36, 50, 0.08)`): scan result card.
+- **Dialog** (`0 16px 40px rgba(16, 36, 50, 0.16)`): panel that covers the page.
 
 ## Shapes
 
-Sudut kontrol 8px. Kartu hasil 16px. Jangan memakai pil untuk tombol kerja.
+Control corners are 8px. Result cards are 16px. Do not use pills for work buttons.
 
 ## Components
 
 ### Buttons
 
-Tombol utama navy, tinggi 44px, kata kerja aktif. Tombol hapus berdiri terpisah dari tombol simpan.
+Primary buttons are navy, 44px tall, with an active verb. A delete button stands apart from a save button.
 
 ### Inputs
 
-Label di atas kolom. Tinggi 44px. Galat menjelaskan apa yang terjadi dan langkah berikutnya.
+The label sits above the field. Height is 44px. An error says what happened and what to do next.
 
 ### Navigation
 
-Rel navy. Item aktif putih dengan teks navy. Menu yang tidak boleh dibuka peran itu disembunyikan.
+Navy rail. The active item is white with navy text. A menu the current role cannot open is hidden.
 
 ### Scan result
 
-Komponen tanda tangan. Nama, kelas, jam, dan status. Kamera dan daftar terakhir lebih redup selama hasil tampil.
+Signature component. Name, class, time, and status. Camera and the recent list recede while the result is showing.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** pakai lambang `public/brand/logo-smp-1-dawe-square.jpg` di navigasi ringkas dan logo landscape `public/brand/logo-prima-landscape.png` di halaman masuk, sampai Admin mengunggah pengganti.
-- **Do** tulis tanggal seperti 4 Juni 2026 dan jam seperti 10.00.
-- **Do** tampilkan tabel absensi dan rekap dari data sekolah. Unduhan memakai filter yang sedang dipilih dan seluruh baris hasil filter.
+- **Do** use the emblem `public/brand/logo-smp-1-dawe-square.jpg` in compact navigation and the landscape logo `public/brand/logo-prima-landscape.png` on the sign-in page, until Admin uploads a replacement.
+- **Do** write dates like 4 Juni 2026 and times like 10.00.
+- **Do** show attendance and recap tables from school data. Downloads use the current filter and every filtered row.
 
 ### Don't:
 
-- **Don't** membuat tiruan logo landscape PRIMA.
-- **Don't** menampilkan ID tugas, Firestore, R2, atau Hono kepada staf.
-- **Don't** menaruh ilustrasi di hasil pindai guru piket.
-- **Don't** memakai tampilan situs pemasaran.
+- **Don't** invent a PRIMA landscape logo.
+- **Don't** show task IDs, Firestore, R2, or Hono to staff.
+- **Don't** place an illustration on the duty teacher's scan result.
+- **Don't** use a marketing-site look.

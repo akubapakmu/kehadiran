@@ -326,9 +326,9 @@ export function BackupsTab({ timeZone }: BackupsTabProps) {
             Cadangan data sekolah
           </h2>
           <p className="max-w-[65ch] text-sm leading-relaxed text-muted-foreground">
-            Cadangan menyalin data sekolah. Sistem membuat cadangan harian. Anda dapat membuat
-            cadangan sekarang. Cadangan disimpan {retentionLabel}. Pemulihan otomatis belum
-            tersedia. Berkas cadangan bisa diunduh untuk disimpan sekolah.
+            Cadangan menyalin data sekolah. Sistem membuat cadangan pada hari terakhir setiap bulan
+            pukul 22.00. Anda dapat membuat cadangan sekarang. Cadangan disimpan {retentionLabel}.
+            Pemulihan otomatis belum tersedia. Berkas cadangan bisa diunduh untuk disimpan sekolah.
           </p>
         </div>
 

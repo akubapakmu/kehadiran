@@ -118,14 +118,17 @@ export type BackupTrigger = z.infer<typeof BackupTriggerSchema>;
 
 export const BACKUP_TRIGGER_LABELS: Record<BackupTrigger, string> = {
   manual: "Dibuat admin",
-  scheduled: "Cadangan harian",
+  scheduled: "Cadangan bulanan",
 };
 
 /** Simpan cadangan selama 3 tahun (D-25). */
 export const BACKUP_RETENTION_DAYS = 1095;
 
-/** Cron UTC 15.00 = 22.00 Asia/Jakarta. */
-export const BACKUP_CRON_UTC = "0 15 * * *";
+/**
+ * Cron UTC 15.00 pada tanggal 28-31. Handler hanya menulis cadangan
+ * pada hari terakhir bulan menurut zona waktu sekolah (22.00 Asia/Jakarta).
+ */
+export const BACKUP_CRON_UTC = "0 15 28-31 * *";
 
 export const BACKUP_FILE_NAMES = [
   "manifest.json",
@@ -156,7 +159,10 @@ export const BACKUP_FILE_CONTENT_TYPES: Record<BackupFileName, string> = {
 export const BackupIdSchema = z
   .string()
   .trim()
-  .regex(/^(harian-\d{4}-\d{2}-\d{2}|manual-\d{8}T\d{6}Z)$/, "Kode cadangan tidak dikenali.");
+  .regex(
+    /^(bulanan-\d{4}-\d{2}|harian-\d{4}-\d{2}-\d{2}|manual-\d{8}T\d{6}Z)$/,
+    "Kode cadangan tidak dikenali.",
+  );
 
 export const BackupCountsSchema = z.object({
   staff: z.number().int().nonnegative(),
@@ -207,7 +213,19 @@ export const BackupCreateResponseSchema = z.object({
 export type BackupCreateResponse = z.infer<typeof BackupCreateResponseSchema>;
 
 export function scheduledBackupId(schoolDate: string): string {
-  return `harian-${schoolDate}`;
+  return `bulanan-${schoolDate.slice(0, 7)}`;
+}
+
+/** `schoolDate` memakai format `YYYY-MM-DD` di zona waktu sekolah. */
+export function isLastSchoolDayOfMonth(schoolDate: string): boolean {
+  const year = Number(schoolDate.slice(0, 4));
+  const month = Number(schoolDate.slice(5, 7));
+  const day = Number(schoolDate.slice(8, 10));
+  if (!year || !month || !day) {
+    return false;
+  }
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return day === lastDay;
 }
 
 export function manualBackupId(now: Date): string {

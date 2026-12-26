@@ -1,9 +1,9 @@
-# Ilustrasi aplikasi
+# App illustrations
 
-Berkas di folder ini adalah gambar yang sudah lolos tinjauan agen di `.agents/illustration/`.
+Files in this folder are images that passed review by the agent in `.agents/illustration/`.
 
-Jangan menaruh draf di sini. Draf tinggal di `out/illustration/`.
+Do not put drafts here. Drafts stay in `out/illustration/`.
 
-Setiap gambar `<id>.png` wajib didampingi `<id>.json` yang mencatat prompt, alat, tanggal, dan permukaan yang memakai gambar itu.
+Every image `<id>.png` must be accompanied by `<id>.json` that records the prompt, tool, date, and the surface that uses the image.
 
-Lambang sekolah tidak disimpan di folder ini. Lambang ada di `public/brand/`.
+The school emblem is not stored in this folder. The emblem is in `public/brand/`.

@@ -510,7 +510,22 @@ describe("Backup API (/api/admin/backups) cadangan data sekolah", () => {
     expect(unknownFile.status).toBe(400);
   });
 
-  it("membuat cadangan harian sekali dan menghapus cadangan yang melewati 3 tahun", async () => {
+  it("melewati cadangan otomatis bila hari itu bukan hari terakhir bulan", async () => {
+    const controller = {
+      scheduledTime: Date.parse("2026-12-26T15:00:00.000Z"),
+      cron: "0 15 28-31 * *",
+    } as ScheduledController;
+    const execution = {
+      waitUntil: () => undefined,
+      passThroughOnException: () => undefined,
+    } as unknown as ExecutionContext;
+
+    await scheduled(controller, env, execution);
+
+    expect(r2Objects.has("backups/bulanan-2026-12/snapshot.json")).toBe(false);
+  });
+
+  it("membuat cadangan bulanan sekali pada hari terakhir bulan dan menghapus cadangan yang melewati 3 tahun", async () => {
     const oldManifest = {
       id: "harian-2020-01-01",
       createdAt: "2020-01-01T15:00:00.000Z",
@@ -542,7 +557,10 @@ describe("Backup API (/api/admin/backups) cadangan data sekolah", () => {
       data: new TextEncoder().encode(`${JSON.stringify(oldManifest)}\n`).buffer,
     });
 
-    const controller = { scheduledTime: Date.now(), cron: "0 15 * * *" } as ScheduledController;
+    const controller = {
+      scheduledTime: Date.parse("2026-12-31T15:00:00.000Z"),
+      cron: "0 15 28-31 * *",
+    } as ScheduledController;
     const execution = {
       waitUntil: () => undefined,
       passThroughOnException: () => undefined,
@@ -550,15 +568,15 @@ describe("Backup API (/api/admin/backups) cadangan data sekolah", () => {
 
     await scheduled(controller, env, execution);
 
-    const dailyKey = "backups/harian-2026-12-26/snapshot.json";
-    expect(r2Objects.has(dailyKey)).toBe(true);
-    const snapshotText = new TextDecoder().decode(r2Objects.get(dailyKey)?.data);
+    const monthlyKey = "backups/bulanan-2026-12/snapshot.json";
+    expect(r2Objects.has(monthlyKey)).toBe(true);
+    const snapshotText = new TextDecoder().decode(r2Objects.get(monthlyKey)?.data);
     expect(snapshotText).toContain("Aisyah Putri Ramadhani");
     expect(r2Objects.has(oldKey)).toBe(false);
 
-    const beforeReuse = r2Objects.get("backups/harian-2026-12-26/manifest.json")?.data.byteLength;
+    const beforeReuse = r2Objects.get("backups/bulanan-2026-12/manifest.json")?.data.byteLength;
     await scheduled(controller, env, execution);
-    expect(r2Objects.get("backups/harian-2026-12-26/manifest.json")?.data.byteLength).toBe(
+    expect(r2Objects.get("backups/bulanan-2026-12/manifest.json")?.data.byteLength).toBe(
       beforeReuse,
     );
   });
