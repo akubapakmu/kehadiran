@@ -119,3 +119,9 @@ Percobaan terakhir ke Google OAuth dan Firestore mendapat 403 dari proxy. Permin
 - Workflow `.github/workflows/ci.yml` dan `.github/workflows/deploy.yml` memakai `actions/checkout@v7`, `pnpm/action-setup@v6`, `actions/setup-node@v7`, dan `node-version: "26"` (D-39). `package.json` `engines.node` menjadi `>=26.0.0`, plus `.nvmrc` `26`.
 - Berkas asli lambang persegi disimpan di `public/brand/logo-smp-1-dawe-square.jpg`. `BrandMark`, favicon `/favicon.png`, apple-touch-icon, dan fallback kartu QR memakai aset itu bila `logoSquareKey` R2 kosong.
 - Logo landscape PRIMA belum dikirim, sehingga ABS-11 tetap berjalan.
+
+## Agen ilustrasi dan prompt perombakan UI
+
+- Folder `.agents/illustration/` menyimpan skill, templat prompt, katalog visual, dan batasan merek serta privasi (D-40).
+- Aset yang lolos tinjauan ditujukan ke `public/illustrations/`. Draf tetap di `out/illustration/`.
+- Prompt sesi perombakan UI disimpan di `docs/agent/prompts/ui-overhaul.md` dan mewajibkan agen ilustrasi untuk gambar pendukung.

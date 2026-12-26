@@ -65,3 +65,5 @@ Seluruh 13 secret berikut sudah terpasang di GitHub Repository Secrets `akubapak
 - [Cara kerja agen](docs/agent/README.md)
 - [Daftar tugas](docs/agent/TASKS.md)
 - [Skill Impeccable](.agents/skills/impeccable/SKILL.md)
+- [Agen ilustrasi dan visual](.agents/illustration/SKILL.md)
+- [Prompt perombakan UI](docs/agent/prompts/ui-overhaul.md)
