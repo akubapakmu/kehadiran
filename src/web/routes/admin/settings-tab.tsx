@@ -27,6 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiClient, readApiErrorMessage, readCsrfToken } from "@/lib/api";
+import { DEFAULT_LANDSCAPE_LOGO_SRC } from "@/lib/brand-assets";
 
 const COMMON_TIMEZONES = ["Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura"] as const;
 
@@ -409,8 +410,8 @@ export function SettingsTab() {
               Logo sekolah
             </h2>
             <p className="text-sm text-muted-foreground">
-              Unggah logo persegi atau landscape. Maksimal 2 MB per berkas. Logo landscape PRIMA
-              masih menunggu berkas asli. Sampai itu ada, aplikasi memakai lambang persegi.
+              Unggah logo persegi atau landscape. Maksimal 2 MB per berkas. Jika belum ada unggahan,
+              aplikasi memakai berkas resmi yang sudah tersimpan.
             </p>
           </div>
 
@@ -422,13 +423,15 @@ export function SettingsTab() {
                   Untuk halaman masuk, PDF, dan flyer.
                 </p>
               </div>
-              {landscapeKey && (
-                <img
-                  src={`/api/assets/school/${encodeURIComponent(landscapeKey.replace(/^school-assets\//, ""))}`}
-                  alt="Pratinjau logo PRIMA landscape"
-                  className="h-12 w-auto max-w-full rounded border border-border bg-surface p-1 object-contain"
-                />
-              )}
+              <img
+                src={
+                  landscapeKey
+                    ? `/api/assets/school/${encodeURIComponent(landscapeKey.replace(/^school-assets\//, ""))}`
+                    : DEFAULT_LANDSCAPE_LOGO_SRC
+                }
+                alt="Pratinjau logo PRIMA landscape"
+                className="h-auto w-full max-w-[16rem] rounded border border-border bg-surface p-1 object-contain"
+              />
               <Label
                 htmlFor={`${baseId}-upload-landscape`}
                 className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted/70"

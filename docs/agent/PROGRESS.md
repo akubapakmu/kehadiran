@@ -120,6 +120,14 @@ Percobaan terakhir ke Google OAuth dan Firestore mendapat 403 dari proxy. Permin
 - Berkas asli lambang persegi disimpan di `public/brand/logo-smp-1-dawe-square.jpg`. `BrandMark`, favicon `/favicon.png`, apple-touch-icon, dan fallback kartu QR memakai aset itu bila `logoSquareKey` R2 kosong.
 - Logo landscape PRIMA belum dikirim, sehingga ABS-11 tetap berjalan.
 
+## Logo landscape PRIMA
+
+- Pengguna mengirim berkas asli logo landscape. Berkas resmi ada di `public/brand/logo-prima-landscape.png` (D-46). Kanvas transparan di sekeliling gambar dipangkas agar logo rapat di halaman masuk; gambar merek tidak diubah.
+- Halaman masuk dan kartu bagikan memakai logo landscape. Navigasi ringkas tetap memakai lambang persegi.
+- Jika Admin belum mengunggah logo ke R2, aplikasi memakai berkas repo. PDF dan flyer akan memakai berkas yang sama pada ABS-09.
+- ABS-11 selesai untuk pemasangan berkas resmi di aplikasi.
+- Pemeriksaan: `pnpm lint`, `pnpm typecheck`, `pnpm test` 54/54, dan `pnpm build` lulus. Browser: `/login` desktop 1280x800 dan mobile 390x844 menampilkan logo landscape, kiriman username fiktif ditolak, fokus keyboard terlihat. Kartu `/og/login` menampilkan logo dan judul.
+
 ## Agen ilustrasi dan prompt perombakan UI
 
 - Folder `.agents/illustration/` menyimpan skill, templat prompt, katalog visual, dan batasan merek serta privasi (D-40).

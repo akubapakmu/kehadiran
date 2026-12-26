@@ -44,7 +44,7 @@ Yang sudah ada: masuk, bootstrap, shell, beranda, pindai, data siswa, administra
 
 Yang belum ada dan tidak boleh ditampilkan seolah sudah jalan: koreksi wali kelas, tabel absensi nyata, rekap, ekspor XLSX, PDF laporan, flyer JPG.
 
-Batasan teknis yang harus tetap: React + Hono, kontrak API, RBAC, aturan absensi, impor XLSX, kartu QR, perilaku pemindai. Lambang persegi `public/brand/logo-smp-1-dawe-square.jpg` adalah merek sekolah, favicon, cadangan BrandMark, dan cadangan kartu QR. Logo landscape PRIMA belum ada. Jangan membuat tiruannya.
+Batasan teknis yang harus tetap: React + Hono, kontrak API, RBAC, aturan absensi, impor XLSX, kartu QR, perilaku pemindai. Lambang persegi `public/brand/logo-smp-1-dawe-square.jpg` adalah merek sekolah, favicon, cadangan BrandMark, dan cadangan kartu QR. Logo landscape PRIMA ada di `public/brand/logo-prima-landscape.png` dan dipakai di halaman masuk. Jangan membuat tiruannya.
 
 Teks antarmuka memakai Bahasa Indonesia lugas dan menyapa staf dengan "Anda". Tanggal seperti "4 Juni 2026". Jam seperti "10.00".
 
@@ -57,7 +57,7 @@ Inferensi sesi ini: aplikasi dipakai di luar ruangan dan di kelas, jadi antarmuk
 - Nama produk: PRIMA Absensi
 - Sekolah: SMP Negeri 1 Dawe Kudus
 - Lambang persegi resmi di `public/brand/logo-smp-1-dawe-square.jpg`
-- Logo landscape PRIMA masih menunggu berkas asli dari pengguna
+- Logo landscape PRIMA resmi di `public/brand/logo-prima-landscape.png`
 - Suara: Bahasa Indonesia lugas, sapaan "Anda", sentence case
 - Jangan mengarang testimoni, logo pelanggan, atau angka pemakaian
 
@@ -65,7 +65,7 @@ Inferensi sesi ini: aplikasi dipakai di luar ruangan dan di kelas, jadi antarmuk
 
 - Lambang persegi: `public/brand/logo-smp-1-dawe-square.jpg`, `public/favicon.png`, `public/apple-touch-icon.png`
 - Font: `public/fonts/plus-jakarta-sans-latin.woff2` dan `plus-jakarta-sans-latin-ext.woff2`
-- Logo landscape PRIMA: tidak ada
+- Logo landscape PRIMA: `public/brand/logo-prima-landscape.png`
 - Testimoni, angka pemakaian, foto siswa atau staf: tidak ada dan tidak boleh dikarang
 
 ## Product Principles

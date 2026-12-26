@@ -1,11 +1,11 @@
 # Konteks sesi berikutnya
 
 - Mulai dari [rancangan aplikasi](../absensi/rancangan.md), [keputusan](DECISIONS.md), dan [daftar tugas](TASKS.md).
-- Seluruh keputusan hingga **D-45** sudah final. D-42 sampai D-45 mencatat pilihan perombakan UI: beranda guru piket mengutamakan pindai, hasil pindai di HP tetap paling menonjol, tampilan alat kerja sekolah, dan dunia visual Gerbang pagi.
+- Seluruh keputusan hingga **D-46** sudah final. D-42 sampai D-45 mencatat pilihan perombakan UI. D-46 mencatat pemasangan logo landscape PRIMA.
 - **ABS-13**, **ABS-05**, **ABS-06**, dan **ABS-07** telah selesai dan sudah masuk `main`.
-- Perombakan UI Gerbang pagi sudah dikerjakan di cabang `cursor/ui-overhaul-prima-814d`: token terang, rel navy, teks Bahasa Indonesia lugas dengan sapaan Anda, ilustrasi katalog di `public/illustrations/`, kartu `og:image`, dan catatan rilis di `changelog/gerbang-pagi.mdx`.
+- Perombakan UI Gerbang pagi sudah masuk `main` lewat PR #7: token terang, rel navy, teks Bahasa Indonesia lugas dengan sapaan Anda, ilustrasi katalog di `public/illustrations/`, kartu `og:image`, dan catatan rilis di `changelog/gerbang-pagi.mdx`.
 - Backend dan kontrak API tidak diubah. ABS-08 dan ABS-09 tetap layar jujur yang belum tersedia.
-- CI/deploy memakai Node.js 26. Lambang persegi SMP 1 Dawe tersimpan di `public/brand/logo-smp-1-dawe-square.jpg`. Logo landscape PRIMA belum tersedia.
+- CI/deploy memakai Node.js 26. Lambang persegi SMP 1 Dawe tersimpan di `public/brand/logo-smp-1-dawe-square.jpg`. Logo landscape PRIMA tersimpan di `public/brand/logo-prima-landscape.png` dan dipakai di halaman masuk.
 - Agen ilustrasi ada di `.agents/illustration/`. Ilustrasi yang lolos tinjauan masuk `public/illustrations/` beserta berkas asal. Model gambar tidak mengganti lambang, QR, atau foto siswa.
 - Teks UI mengikuti `.agents/skills/bahasa-indonesia-plain/SKILL.md` dan menyapa staf dengan "Anda" (D-41).
 - Pekerjaan berikutnya yang siap dimulai:

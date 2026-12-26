@@ -3,7 +3,7 @@
 ## Merek
 
 - Lambang persegi yang sah hanya `public/brand/logo-smp-1-dawe-square.jpg`, atau unggahan Admin di R2.
-- Logo landscape PRIMA belum ada di repo. Jangan membuat tiruan.
+- Logo landscape PRIMA yang sah hanya `public/brand/logo-prima-landscape.png`, atau unggahan Admin di R2. Jangan membuat tiruan.
 - Favicon dan apple-touch-icon diturunkan dari lambang resmi, bukan dari gambar model.
 
 ## Privasi

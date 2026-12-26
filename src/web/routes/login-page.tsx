@@ -376,7 +376,7 @@ export function LoginPage() {
     <div className="min-h-dvh bg-background text-foreground">
       <div className="mx-auto grid min-h-dvh max-w-5xl grid-cols-1 items-center gap-8 px-5 py-10 lg:grid-cols-[1.05fr_minmax(0,26rem)] lg:gap-14">
         <section className="space-y-6">
-          <BrandMark variant="compact" schoolName="SMP Negeri 1 Dawe Kudus" />
+          <BrandMark variant="landscape" schoolName="SMP Negeri 1 Dawe Kudus" />
           <img
             src="/illustrations/login-scene.png"
             alt="Gerbang sekolah yang tenang di pagi hari, tanpa orang dan tanpa tulisan."
