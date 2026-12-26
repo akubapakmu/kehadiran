@@ -93,7 +93,7 @@ rounded: "{rounded.sm}"
 
 Staf memakai aplikasi ini di koridor yang terang dan di meja TU. Dunia visualnya adalah pemeriksaan kedatangan: satu siswa, nama yang terbaca dari jauh, kelas, dan status. Rel navigasi memakai navy sekolah. Bidang kerja tetap terang. Hasil pindai membesar; panel lain meredup sampai nama dan status terbaca.
 
-Plus Jakarta Sans tetap dipakai karena sudah di-host sendiri dan ditetapkan brief. Lambang persegi sekolah tetap menjadi merek. Logo landscape PRIMA belum ada.
+Plus Jakarta Sans tetap dipakai karena sudah di-host sendiri dan ditetapkan brief. Lambang persegi sekolah tetap menjadi merek navigasi. Logo landscape PRIMA dipakai di halaman masuk.
 
 Arah ini menolak situs pemasaran, konsol gelap, dan dasbor yang menumpuk kartu metrik.
 
@@ -181,7 +181,7 @@ Komponen tanda tangan. Nama, kelas, jam, dan status. Kamera dan daftar terakhir 
 
 ### Do:
 
-- **Do** pakai lambang `public/brand/logo-smp-1-dawe-square.jpg` sampai Admin mengunggah logo.
+- **Do** pakai lambang `public/brand/logo-smp-1-dawe-square.jpg` di navigasi ringkas dan logo landscape `public/brand/logo-prima-landscape.png` di halaman masuk, sampai Admin mengunggah pengganti.
 - **Do** tulis tanggal seperti 4 Juni 2026 dan jam seperti 10.00.
 - **Do** biarkan layar absensi dan rekap mengatakan fitur belum tersedia.
 

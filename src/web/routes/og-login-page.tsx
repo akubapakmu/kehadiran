@@ -22,21 +22,24 @@ export function OgLoginPage() {
         data-og-frame
         className="relative h-[630px] w-[1200px] overflow-hidden bg-background text-foreground"
       >
-        <div className="flex flex-col items-center px-12 pt-8">
-          <BrandMark variant="compact" schoolName="SMP Negeri 1 Dawe Kudus" />
-          <h1 className="mt-4 whitespace-nowrap text-center text-[48px] font-bold leading-[1.05] tracking-[-0.03em] text-foreground">
+        <div className="flex flex-col items-center px-12 pt-7">
+          <BrandMark
+            variant="landscape"
+            schoolName="SMP Negeri 1 Dawe Kudus"
+            className="max-w-[16rem] sm:max-w-[16rem]"
+          />
+          <h1 className="mt-3 whitespace-nowrap text-center text-[44px] font-bold leading-[1.05] tracking-[-0.03em] text-foreground">
             Masuk untuk mencatat kedatangan siswa
           </h1>
         </div>
 
-        <div className="absolute left-[48px] top-[214px] w-[1104px] overflow-hidden rounded-t-2xl border border-border bg-surface shadow-[0_16px_40px_rgba(16,36,50,0.16)]">
-          <div className="grid grid-cols-[1fr_22rem] items-start gap-8 px-8 py-8">
+        <div className="absolute left-[48px] top-[196px] w-[1104px] overflow-hidden rounded-t-2xl border border-border bg-surface shadow-[0_16px_40px_rgba(16,36,50,0.16)]">
+          <div className="grid grid-cols-[1fr_22rem] items-start gap-8 px-8 py-7">
             <section className="space-y-4">
-              <BrandMark variant="compact" schoolName="SMP Negeri 1 Dawe Kudus" />
               <img
                 src="/illustrations/login-scene.png"
                 alt=""
-                className="h-40 w-full rounded-2xl border border-border object-cover"
+                className="h-44 w-full rounded-2xl border border-border object-cover"
               />
               <p className="max-w-[46ch] text-sm leading-relaxed text-muted-foreground">
                 Pakai username dari admin, atau akun Google sekolah yang sudah diizinkan. Siswa

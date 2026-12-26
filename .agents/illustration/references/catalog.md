@@ -13,7 +13,7 @@ Gambar hanya untuk baris berstatus boleh. Baris lain dikerjakan dengan kode, ase
 | `og-support` | Kartu bagikan | Latar atau objek pendukung di belakang cuplikan UI nyata | `16:9` | Boleh sebagai lapisan, bukan pengganti UI |
 | `changelog-cover` | Sampul catatan rilis | Objek pendukung di samping cuplikan UI nyata | `16:9` | Boleh sebagai lapisan |
 | `school-mark` | Navigasi, favicon, kartu QR | Lambang SMP 1 Dawe | — | Dilarang. Pakai `public/brand/logo-smp-1-dawe-square.jpg` |
-| `prima-landscape` | Masuk, kop PDF, flyer | Logo landscape PRIMA | — | Dilarang. Tunggu berkas asli dari pengguna |
+| `prima-landscape` | Masuk, kop PDF, flyer | Logo landscape PRIMA | — | Dilarang. Pakai `public/brand/logo-prima-landscape.png` |
 | `student-photo` | Data siswa | Foto profil | — | Dilarang |
 | `qr-code` | Kartu pelajar | Kode QR NISN | — | Dilarang. Dibuat oleh pustaka `qrcode` |
 | `ui-screenshot` | Semua layar kerja | Tabel, formulir, hasil pindai | — | Dilarang. Bangun dengan komponen |

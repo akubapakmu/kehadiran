@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DEFAULT_SQUARE_LOGO_SRC } from "@/lib/brand-assets";
+import { DEFAULT_LANDSCAPE_LOGO_SRC, DEFAULT_SQUARE_LOGO_SRC } from "@/lib/brand-assets";
 import { cn } from "@/lib/utils";
 
 interface BrandMarkProps {
@@ -21,7 +21,7 @@ function getAssetUrl(key: string | null | undefined): string | null {
 
 /**
  * Menampilkan logo R2 bila Admin sudah mengunggahnya.
- * Jika belum, memakai lambang persegi SMP 1 Dawe yang tersimpan di repo.
+ * Jika belum, memakai berkas resmi di repo: landscape PRIMA atau lambang persegi.
  */
 export function BrandMark({
   schoolName = "SMP Negeri 1 Dawe Kudus",
@@ -32,22 +32,26 @@ export function BrandMark({
   className,
 }: BrandMarkProps) {
   const [imageError, setImageError] = useState(false);
-  const uploadedUrl =
-    variant === "landscape"
-      ? getAssetUrl(logoLandscapeKey) || getAssetUrl(logoSquareKey)
-      : getAssetUrl(logoSquareKey);
-  const logoSrc = !imageError && uploadedUrl ? uploadedUrl : DEFAULT_SQUARE_LOGO_SRC;
 
-  if (variant === "landscape" && logoLandscapeKey && uploadedUrl && !imageError) {
+  if (variant === "landscape") {
+    const uploadedUrl = getAssetUrl(logoLandscapeKey);
+    const logoSrc = !imageError && uploadedUrl ? uploadedUrl : DEFAULT_LANDSCAPE_LOGO_SRC;
     return (
       <img
-        src={uploadedUrl}
+        src={logoSrc}
         alt={`PRIMA ${schoolName}`}
-        className={cn("h-12 w-auto max-w-[16rem] object-contain", className)}
-        onError={() => setImageError(true)}
+        className={cn("h-auto w-full max-w-[18rem] object-contain sm:max-w-[20rem]", className)}
+        onError={() => {
+          if (logoSrc !== DEFAULT_LANDSCAPE_LOGO_SRC) {
+            setImageError(true);
+          }
+        }}
       />
     );
   }
+
+  const uploadedUrl = getAssetUrl(logoSquareKey);
+  const logoSrc = !imageError && uploadedUrl ? uploadedUrl : DEFAULT_SQUARE_LOGO_SRC;
 
   return (
     <div className={cn("flex items-center gap-3", className)}>
