@@ -226,13 +226,24 @@ function assignmentCoversClassOnDate(
   );
 }
 
+function assignmentCoversClassInRange(
+  assignment: HomeroomAssignment,
+  dateKeys: readonly string[],
+  academicYear: string,
+): boolean {
+  return dateKeys.some((dateKey) =>
+    assignmentCoversAttendanceDate(assignment, dateKey, academicYear),
+  );
+}
+
 function resolveVisibleClasses(options: {
   schoolWide: boolean;
   classes: readonly ClassRecord[];
   assignments: readonly HomeroomAssignment[];
   academicYear: string;
+  dateKeys: readonly string[];
 }): AttendanceVisibleClass[] {
-  const { schoolWide, classes, assignments, academicYear } = options;
+  const { schoolWide, classes, assignments, academicYear, dateKeys } = options;
   const visible = new Map<string, AttendanceVisibleClass>();
 
   if (schoolWide) {
@@ -241,6 +252,9 @@ function resolveVisibleClasses(options: {
     }
   } else {
     for (const assignment of assignments) {
+      if (!assignmentCoversClassInRange(assignment, dateKeys, academicYear)) {
+        continue;
+      }
       const matched = classes.find((cls) =>
         assignmentMatchesClass(assignment, cls.id, cls.name, academicYear),
       );
@@ -468,11 +482,13 @@ export async function buildAttendanceReport(options: {
     loadStudentsForAcademicYear(firestore, settings.academicYear),
   ]);
 
+  const dateKeys = listDateKeysInclusive(range.fromDate, range.toDate);
   const visibleClasses = resolveVisibleClasses({
     schoolWide,
     classes,
     assignments,
     academicYear: settings.academicYear,
+    dateKeys,
   });
 
   const classIdFilter = (query.classId ?? "").trim();
@@ -508,8 +524,6 @@ export async function buildAttendanceReport(options: {
   }
 
   const buckets = new Map<string, ClassBucket>();
-  const dateKeys = listDateKeysInclusive(range.fromDate, range.toDate);
-
   for (const dateKey of dateKeys) {
     const entries = await loadDayEntries(firestore, dateKey);
     const clock = clockForDateKey(dateKey, settings.timezone);

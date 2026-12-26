@@ -8,7 +8,7 @@ import {
 } from "@shared/reports";
 import type { SortDirection } from "@shared/students";
 import { useQuery } from "@tanstack/react-query";
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -119,6 +119,14 @@ export function ReportsPage({ session }: { session: MePayload }) {
   });
 
   const visibleClasses = reportQuery.data?.visibleClasses ?? EMPTY_CLASSES;
+  const [rememberedClasses, setRememberedClasses] =
+    useState<AttendanceVisibleClass[]>(EMPTY_CLASSES);
+
+  useEffect(() => {
+    if (reportQuery.isSuccess && reportQuery.data) {
+      setRememberedClasses(reportQuery.data.visibleClasses);
+    }
+  }, [reportQuery.data, reportQuery.isSuccess]);
   const academicYear = reportQuery.data?.academicYear ?? session.school.academicYear;
   const rows = reportQuery.data?.rows ?? [];
   const filteredCount = reportQuery.data?.filteredCount ?? 0;
@@ -154,12 +162,14 @@ export function ReportsPage({ session }: { session: MePayload }) {
     );
   };
 
+  const classChoices = reportQuery.isSuccess ? visibleClasses : rememberedClasses;
   const classOptions = useMemo(() => {
-    if (classFilter === "all" || visibleClasses.some((item) => item.classId === classFilter)) {
-      return visibleClasses;
+    if (classFilter === "all" || classChoices.some((item) => item.classId === classFilter)) {
+      return classChoices;
     }
-    return [...visibleClasses, { classId: classFilter, className: "yang dipilih" }];
-  }, [classFilter, visibleClasses]);
+    return [...classChoices, { classId: classFilter, className: "yang dipilih" }];
+  }, [classChoices, classFilter]);
+  const exportReady = reportQuery.isSuccess && !reportQuery.isFetching;
 
   return (
     <div className="space-y-6">
@@ -365,6 +375,7 @@ export function ReportsPage({ session }: { session: MePayload }) {
         sortField={sortField}
         sortDir={sortDir}
         filterError={filterError}
+        exportReady={exportReady}
       />
 
       <p role="status" className="sr-only">
