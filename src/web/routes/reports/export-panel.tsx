@@ -32,6 +32,7 @@ interface ReportExportPanelProps {
   sortField: AttendanceReportSortField;
   sortDir: SortDirection;
   filterError: string | null;
+  exportReady: boolean;
 }
 
 export function ReportExportPanel({
@@ -45,6 +46,7 @@ export function ReportExportPanel({
   sortField,
   sortDir,
   filterError,
+  exportReady,
 }: ReportExportPanelProps) {
   const [busyKind, setBusyKind] = useState<ReportExportKind | null>(null);
   const roles = session.user.roles;
@@ -55,8 +57,12 @@ export function ReportExportPanel({
   const flyerNeedsClass = classFilter === "all" && !flyerAllClasses;
   const flyerBlockedByRange = periodMode !== "single";
   const flyerDisabled =
-    Boolean(filterError) || busyKind !== null || flyerBlockedByRange || flyerNeedsClass;
-  const recapDisabled = Boolean(filterError) || busyKind !== null;
+    Boolean(filterError) ||
+    !exportReady ||
+    busyKind !== null ||
+    flyerBlockedByRange ||
+    flyerNeedsClass;
+  const recapDisabled = Boolean(filterError) || !exportReady || busyKind !== null;
 
   const filters: ReportExportFilters = {
     periodMode,
@@ -168,7 +174,13 @@ export function ReportExportPanel({
         </p>
       ) : null}
 
-      {canFlyer && !flyerBlockedByRange && !flyerNeedsClass ? (
+      {!exportReady && !filterError ? (
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Tunggu rekap selesai dimuat sebelum mengunduh.
+        </p>
+      ) : null}
+
+      {canFlyer && exportReady && !flyerBlockedByRange && !flyerNeedsClass ? (
         <p className="text-sm leading-relaxed text-muted-foreground">
           Flyer memuat logo, tanggal, dan jumlah per status.
         </p>

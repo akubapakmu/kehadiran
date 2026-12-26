@@ -600,11 +600,22 @@ describe("Reports API (/api/reports/attendance) rekap kehadiran", () => {
     expect(afterPeriod.status).toBe(200);
     const afterBody = afterPeriod.body as AttendanceReportResponse;
     expect(afterBody.rows).toEqual([]);
+    expect(afterBody.visibleClasses).toEqual([]);
     expect(afterBody.totals.recordedCount).toBe(0);
+
+    const afterClassFilter = await getReport(
+      formerHeaders,
+      "dateKey=2026-08-17&classId=2026-2027_7a",
+    );
+    expect(afterClassFilter.status).toBe(403);
+    expect(afterClassFilter.body).toEqual({
+      message: "Anda tidak memiliki izin untuk membuka rekap kelas ini.",
+    });
 
     const duringPeriod = await getReport(formerHeaders, "dateKey=2026-08-10");
     expect(duringPeriod.status).toBe(200);
     const duringBody = duringPeriod.body as AttendanceReportResponse;
+    expect(duringBody.visibleClasses).toEqual([{ classId: "2026-2027_7a", className: "7A" }]);
     expect(duringBody.rows).toHaveLength(1);
     expect(duringBody.rows[0]).toMatchObject({
       dateKey: "2026-08-10",

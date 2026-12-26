@@ -186,3 +186,19 @@ Percobaan terakhir ke Google OAuth dan Firestore mendapat 403 dari proxy. Permin
   - Browser: `/login` desktop dan mobile, kiriman `tu.siti` ditolak, rute terlindungi kembali ke `/login`.
   - Pratinjau sesi tiruan TU Siti Rahmawati pada 17 Agustus 2026: unduhan Excel, PDF rekap, flyer JPG, PDF laporan kelas, PDF daftar siswa, dan PDF daftar kelas. Flyer tanpa nama/NISN. PDF laporan kelas memuat Aisyah Putri Ramadhani dan Bima Prasetyo. Ini bukan login staf sungguhan.
   - Login staf sungguhan tidak diverifikasi karena `.dev.vars` dan kata sandi tidak tersedia.
+
+## ABS-10 uji akses, kamera, tabel, impor, dan hasil cetak
+
+- Empat uji paralel memakai akun staf fiktif: `uji.piket.abs10`, `uji.wali.abs10`, `uji.wali.lama.abs10`, `uji.tu.abs10`, `uji.kepsek.abs10`, `uji.admin.abs10`, dan `uji.nonaktif.abs10`. Akun admin sungguhan tidak diubah. Siswa fiktif: Aisyah Putri Ramadhani, Bima Prasetyo, Citra Lestari, Dimas Saputra, Eka Nonaktif Contoh, dan Fajar Contoh Impor.
+- Akses peran lulus. Guru piket dapat memindai dan mencatat manual. Wali 7A hanya melihat 7A dan dapat mengoreksi. TU dan kepala sekolah melihat rekap tanpa tombol koreksi. TU ditolak di `/scan`. Permintaan ubah data tanpa CSRF ditolak. Akun nonaktif tidak mendapat sesi.
+- Kamera: VM tidak punya perangkat video. Setelah Mulai kamera, layar menampilkan "Perangkat kamera tidak ditemukan" dan formulir manual tetap ada. Jaringan putus saat simpan manual menampilkan "Hasil simpan belum dikonfirmasi" dan tombol Coba lagi. Pemindaian QR fisik tidak dijalankan.
+- Tabel dan impor lulus: filter, urutan, paginasi, NISN teks 10 digit, pratinjau impor, dan commit. Baris NISN rusak ditolak. Siswa baru tanpa catatan tampil sebagai belum ada catatan, bukan Alfa.
+- Hasil cetak lulus setelah data dimuat. Rekap 18 Desember 2026: 7A Hadir 1, Terlambat 1, belum ada catatan 1; 8B Izin 1, Sakit 1; total kedatangan 2. Flyer dan PDF rekap tidak memuat nama atau NISN. PDF laporan kelas, daftar siswa, daftar kelas, dan kartu QR memuat data operasional sesuai izin.
+- Perbaikan dari uji:
+  - Rekap wali lama pada tanggal di luar masa tugas tidak lagi mencantumkan kelas di `visibleClasses`. Filter kelas itu ditolak 403.
+  - Tombol unduh rekap nonaktif sampai data filter selesai dimuat, supaya flyer tidak memakai label "Kelas yang dipilih".
+- Catatan yang tidak diubah: login akun nonaktif menjawab 401 dengan pesan yang sama seperti kata sandi salah, karena akun Auth ikut dinonaktifkan.
+- Pemeriksaan aktual:
+  - `pnpm lint`, `pnpm typecheck`, `pnpm test` 14 berkas 85/85, `pnpm build`: lulus.
+  - API live: scan ulang tidak menggandakan catatan, alasan manual kurang dari 3 karakter ditolak, NISN tidak terdaftar 404, siswa nonaktif 422.
+  - Browser desktop 1280x800 dan mobile 390x844 dengan login staf fiktif: pindai, absensi wali, rekap TU, data siswa, dialog impor, dan penolakan TU di `/scan`. Halaman pindai mobile tidak meluber horizontal.
