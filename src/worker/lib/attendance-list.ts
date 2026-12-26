@@ -25,6 +25,7 @@ import {
   idCollator,
   loadClassesForAcademicYear,
   loadStudentsForAcademicYear,
+  resolvePagedListLimit,
   type StudentPageCursor,
 } from "./student-store.ts";
 
@@ -214,10 +215,13 @@ export function filterSortAndPaginateAttendance(options: {
   const status: AttendanceListStatusFilter = options.query.status ?? "all";
   const sortField: AttendanceListSortField = options.query.sort ?? "studentName";
   const direction: SortDirection = options.query.dir ?? "asc";
-  const rawLimit = options.query.limit ? Number(options.query.limit) : DEFAULT_LIST_LIMIT;
-  const limit = Number.isFinite(rawLimit)
-    ? Math.min(MAX_LIST_LIMIT, Math.max(1, Math.trunc(rawLimit)))
-    : DEFAULT_LIST_LIMIT;
+  const resolvedLimit = resolvePagedListLimit(
+    options.query.limit,
+    DEFAULT_LIST_LIMIT,
+    MAX_LIST_LIMIT,
+  );
+  const listAll = resolvedLimit.mode === "all";
+  const limit = listAll ? 0 : resolvedLimit.limit;
 
   const classIdFilter = resolveClassIdFilter(
     options.query.classId ?? "",
@@ -226,7 +230,7 @@ export function filterSortAndPaginateAttendance(options: {
   );
 
   let decodedCursor: StudentPageCursor | null = null;
-  if (options.query.cursor && options.query.cursor.trim().length > 0) {
+  if (!listAll && options.query.cursor && options.query.cursor.trim().length > 0) {
     decodedCursor = decodeStudentCursor(options.query.cursor.trim());
     if (!decodedCursor) {
       return { ok: false, message: "Parameter cursor paginasi tidak valid." };
@@ -246,6 +250,23 @@ export function filterSortAndPaginateAttendance(options: {
   const sorted = [...filtered].sort((left, right) =>
     compareAttendanceRows(left, right, sortField, direction),
   );
+
+  if (listAll) {
+    return {
+      ok: true,
+      response: {
+        dateKey: options.dateKey,
+        academicYear: options.academicYear,
+        rows: sorted,
+        nextCursor: null,
+        filteredCount: sorted.length,
+        recordedCount,
+        unrecordedCount,
+        visibleClasses: options.visibleClasses,
+        canCorrectAny: options.canCorrectAny,
+      },
+    };
+  }
 
   let startIndex = 0;
   if (decodedCursor) {
