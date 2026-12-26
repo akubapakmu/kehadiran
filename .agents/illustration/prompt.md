@@ -1,35 +1,35 @@
-# Templat prompt gambar
+# Image prompt template
 
-Isi setiap slot. Hapus slot yang tidak berlaku. Kirim teks hasilnya apa adanya ke alat gambar, lalu simpan teks yang sama sebagai catatan asal.
+Fill every slot. Remove a slot that does not apply. Send the resulting text unchanged to the image tool, then save the same text as the provenance record.
 
 ```text
-Buat 1 ilustrasi untuk aplikasi absensi sekolah PRIMA Absensi, SMP Negeri 1 Dawe Kudus.
+Create 1 illustration for the school attendance app PRIMA Absensi, SMP Negeri 1 Dawe Kudus.
 
-KEBUTUHAN
-{{id katalog dan pekerjaan staf yang gambar ini bantu}}
+NEED
+{{catalog id and the staff job this image helps}}
 
-SUBJEK
-{{benda atau tempat, bukan wajah orang. Contoh: kartu QR di tangan, gerbang sekolah pagi hari, meja TU dengan map kelas}}
+SUBJECT
+{{object or place, not a person's face. Example: a QR card in a hand, a school gate in the morning, a TU desk with a class folder}}
 
-GAYA
-{{ikuti DESIGN.md. Ilustrasi datar yang tenang, garis jelas, sedikit bayangan, cocok untuk layar kerja siang hari}}
+STYLE
+{{follow DESIGN.md. Calm flat illustration, clear line, little shadow, suitable for a daytime work screen}}
 
-WARNA
-Latar terang. Aksen utama navy sekolah sekitar #14496b, kecuali DESIGN.md menetapkan palet lain. Satu aksen saja. Tanpa gradien ungu, tanpa neon, tanpa kisi latar.
+COLOR
+Light background. Main accent is school navy around #14496b, unless DESIGN.md sets another palette. One accent only. No purple gradient, no neon, no background grid.
 
-KOMPOSISI
-{{rasio}}. Subjek di tengah atau sedikit ke satu sisi. Sisakan ruang kosong. Jangan penuhi bingkai.
+COMPOSITION
+{{ratio}}. Subject centered or slightly to one side. Leave empty space. Do not fill the frame.
 
-TEKS
-Jangan tulis kata, huruf, angka, NISN, atau label di dalam gambar.
+TEXT
+Do not write words, letters, numbers, NISN, or labels inside the image.
 
-LARANGAN
-Jangan gambar lambang sekolah, logo PRIMA, kode QR yang terbaca, wajah siswa atau guru, seragam yang meniru anak nyata, tangkapan layar aplikasi, atau suasana yang terlihat seperti foto dokumenter.
+PROHIBITIONS
+Do not draw the school emblem, the PRIMA logo, a readable QR code, a student or teacher face, a uniform that copies a real child, an app screenshot, or a scene that looks like a documentary photo.
 
-KELUARAN
-Satu gambar utuh, siap dipotong ke {{ukuran pakai}}.
+OUTPUT
+One complete image, ready to crop to {{use size}}.
 ```
 
-Untuk pelat transparan, tambahkan: `Latar transparan. Subjek terpotong rapi, tanpa halo.`
+For a transparent plate, add: `Transparent background. Subject cropped cleanly, with no halo.`
 
-Untuk kartu bagikan, gambar ini hanya latar atau objek. Judul dan cuplikan antarmuka disusun terpisah dari komponen aplikasi.
+For a share card, this image is only a background or object. The title and interface crop are composed separately from app components.

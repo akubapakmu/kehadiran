@@ -1,7 +1,9 @@
-# Panduan agen aplikasi absensi
+# Attendance app agent guide
 
-Mulai sesi dengan wawancara singkat. Baca [konteks sesi](docs/agent/CONTEXT.md) dan lanjutkan pertanyaan yang masih terbuka. Catat jawaban pengguna di [keputusan](docs/agent/DECISIONS.md).
+Start a session with a short interview when a request is ambiguous. Read [session context](docs/agent/CONTEXT.md) and continue any open questions. Record the user's answers in [decisions](docs/agent/DECISIONS.md).
 
-Ikuti [cara kerja agen](docs/agent/README.md) untuk memulai tugas, mengatur koordinator dan subagen, mencatat progres, dan menyerahkan konteks. Gunakan [rancangan absensi](docs/absensi/rancangan.md) sebagai acuan fitur. Sisa pekerjaan ada di [daftar tugas](docs/agent/TASKS.md).
+Follow the [agent workflow](docs/agent/README.md) to start work, coordinate subagents, record progress, and hand off context. Use the [attendance design](docs/absensi/rancangan.md) as the feature reference. Remaining work is in the [task list](docs/agent/TASKS.md).
 
-Untuk desain UI, gunakan skill Impeccable di `.agents/skills/impeccable/SKILL.md`. Untuk teks antarmuka, gunakan skill bahasa Indonesia lugas di `.agents/skills/bahasa-indonesia-plain/SKILL.md`. Sapa staf dengan "Anda". Untuk ilustrasi dan visual pendukung, gunakan agen di `.agents/illustration/SKILL.md`. Gambar catatan rilis dijelaskan di [docs/changelog_images.md](docs/changelog_images.md). Gunakan data siswa contoh dalam log pengembangan, tangkapan layar, dan pengujian.
+Write repository documents, pull request titles and bodies, and agent prompts in English. Keep staff-facing interface copy in Indonesian. For UI design, use the Impeccable skill at `.agents/skills/impeccable/SKILL.md`. For interface copy, use the plain Indonesian skill at `.agents/skills/bahasa-indonesia-plain/SKILL.md`. Address staff as "Anda". For supporting illustrations, use the agent at `.agents/illustration/SKILL.md`. Changelog images are described in [docs/changelog_images.md](docs/changelog_images.md). Use fictional student data in development logs, screenshots, and tests.
+
+Do not create videos as part of a task. Video skills stay in the repository and are used only when the user explicitly asks for a video.

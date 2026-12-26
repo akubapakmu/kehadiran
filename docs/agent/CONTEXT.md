@@ -1,18 +1,19 @@
-# Konteks sesi berikutnya
+# Next session context
 
-- Mulai dari [rancangan aplikasi](../absensi/rancangan.md), [keputusan](DECISIONS.md), dan [daftar tugas](TASKS.md).
-- Seluruh keputusan hingga **D-53** sudah final. D-42 sampai D-45 mencatat pilihan perombakan UI. D-46 mencatat pemasangan logo landscape PRIMA. D-47 sampai D-50 mencatat izin daftar, koreksi, alasan, dan rekap. D-51 mencatat ekspor. D-52 mencatat sisa uji kamera tiruan, catatan rilis absensi/rekap/ekspor, dan perapian `PRODUCT.md`. D-53 mencatat cadangan berkala.
-- **ABS-01 sampai ABS-14** sudah Selesai. Aplikasi mencatat kedatangan, koreksi, rekap, unduhan, dan cadangan. Rancangan, README, katalog ilustrasi, dan daftar tugas sudah diselaraskan dengan kode.
-- Sisa pekerjaan berstatus Menunggu:
-  - **ABS-15** uji lapangan kamera laptop dan HP di sekolah.
-  - **ABS-16** pemeriksaan hasil cetak PDF, flyer, dan kartu QR di sekolah.
-  - **ABS-17** pemulihan data dari cadangan. Perlu keputusan alur.
-  - **ABS-18** pemakaian prefiks penyimpanan `students/`. Perlu keputusan.
-- Tidak ada tugas berstatus Siap. Jangan mulai ABS-17 atau ABS-18 sebelum pengguna memutuskan.
-- Perombakan UI Gerbang pagi ada di `main`: token terang, rel navy, teks Bahasa Indonesia lugas dengan sapaan Anda, ilustrasi katalog di `public/illustrations/`, kartu `og:image`, dan catatan rilis di `changelog/gerbang-pagi.mdx` serta `changelog/absensi-rekap-ekspor.mdx`. Prompt sesi perombakan UI di `docs/agent/prompts/ui-overhaul.md` adalah arsip.
-- CI/deploy memakai Node.js 26. Lambang persegi SMP 1 Dawe tersimpan di `public/brand/logo-smp-1-dawe-square.jpg`. Logo landscape PRIMA tersimpan di `public/brand/logo-prima-landscape.png` dan dipakai di halaman masuk.
-- Agen ilustrasi ada di `.agents/illustration/`. Ilustrasi yang lolos tinjauan masuk `public/illustrations/` beserta berkas asal. Model gambar tidak mengganti lambang, QR, atau foto siswa. Katalog melarang `attendance-chart` karena rekap memakai tabel, PDF, dan flyer, bukan grafik karangan.
-- Teks UI mengikuti `.agents/skills/bahasa-indonesia-plain/SKILL.md` dan menyapa staf dengan "Anda" (D-41).
-- Izin pindai tetap `duty_teacher` dan `admin`. Lihat absensi: wali kelas, TU, kepala sekolah, admin. Koreksi: wali kelas aktif pada kelas catatan itu, plus admin. Rekap: kepala sekolah, TU, wali kelas, admin; wali kelas hanya kelasnya sesuai `classAssignments` dan D-24. Rekap wali lama hanya mencantumkan kelas pada tanggal yang masih tercakup penugasannya.
-- Gunakan data siswa/staf contoh fiktif saat membuat contoh, menguji, atau meninjau perubahan.
-- Lingkungan awan dapat masuk dengan akun staf fiktif. Jangan memakai atau mengubah akun admin sungguhan. Kamera fisik laptop dan HP tidak tersedia. Kamera tiruan Chrome sudah dipakai untuk QR, izin ditolak, dan lepas track. Chrome di VM ini hanya mengekspos satu kamera palsu. Tab kedua tidak mengubah `document.visibilityState`; lepas kamera saat tab tersembunyi diuji dengan peristiwa sintetis.
+- Start from the [attendance design](../absensi/rancangan.md), [decisions](DECISIONS.md), and the [task list](TASKS.md).
+- Decisions through **D-57** are final. D-42 to D-45 record the UI overhaul. D-46 records the PRIMA landscape logo. D-47 to D-50 record list, correction, reason, and report access. D-51 records export. D-52 records the remaining fake-camera tests, the attendance release note, and the `PRODUCT.md` cleanup. D-53 records the original daily backup. D-54 removes required video creation. D-55 changes automatic backup to the last day of the month. D-56 removes the archived UI prompt and compresses old progress notes. D-57 requires English repository documents and prompts. Staff UI stays Indonesian.
+- **ABS-01 through ABS-14** are done. The app records arrival, correction, reports, downloads, and backups. Automatic backup now runs once on the last day of each month at 22:00 Asia/Jakarta. Manual backup stays available.
+- Remaining work is Waiting:
+  - **ABS-15** field test of laptop and phone cameras at school.
+  - **ABS-16** printed PDF, flyer, and QR card check at school.
+  - **ABS-17** restore from a backup. Needs a flow decision.
+  - **ABS-18** whether to use the `students/` storage prefix. Needs a decision.
+- No task is Ready. Do not start ABS-17 or ABS-18 before the user decides.
+- The Gerbang pagi UI overhaul is on `main`: light tokens, navy rail, plain Indonesian copy with the "Anda" address, catalog illustrations in `public/illustrations/`, an `og:image` card, and release notes in `changelog/gerbang-pagi.mdx` and `changelog/absensi-rekap-ekspor.mdx`. The old UI overhaul prompt was deleted.
+- CI and deploy use Node.js 26. The square SMP 1 Dawe emblem is `public/brand/logo-smp-1-dawe-square.jpg`. The PRIMA landscape logo is `public/brand/logo-prima-landscape.png` and is used on the sign-in page.
+- The illustration agent is `.agents/illustration/`. Reviewed illustrations go in `public/illustrations/` with provenance files. Image models do not replace the emblem, a QR code, or a student photo. The catalog forbids `attendance-chart` because reports use a table, PDF, and flyer, not an invented chart.
+- Staff UI copy follows `.agents/skills/bahasa-indonesia-plain/SKILL.md` and addresses staff as "Anda" (D-41). Repository documents and prompts are English (D-57).
+- Scan permission stays `duty_teacher` and `admin`. View attendance: homeroom teacher, TU, headmaster, admin. Correction: the active homeroom teacher for that record's class, plus admin. Reports: headmaster, TU, homeroom teacher, admin. A homeroom teacher sees only classes in `classAssignments` and D-24. A former homeroom teacher sees a class only on dates still covered by the assignment.
+- Use fictional student and staff data in examples, tests, and reviews.
+- Cloud environments can sign in with fictional staff accounts. Do not use or change a real admin account. Physical laptop and phone cameras are not available. A fake Chrome camera already covers QR reads, denied permission, and track release. Chrome in this VM exposes only one fake camera. A second tab does not change `document.visibilityState`; hidden-tab release was tested with a synthetic event.
+- Do not create videos as part of a task unless the user explicitly asks for one.

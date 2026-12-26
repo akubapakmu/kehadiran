@@ -1,60 +1,60 @@
 ---
 name: illustration
-description: "Buat ilustrasi dan visual pendukung untuk PRIMA Absensi dengan model gambar (Grok Image atau alat gambar sesi). Pakai untuk keadaan kosong, adegan halaman masuk, kartu bagikan, dan sampul catatan rilis. Jangan pakai untuk logo sekolah, tangkapan layar antarmuka, kode QR, atau foto siswa."
+description: "Create supporting illustrations for PRIMA Absensi with an image model (Grok Image or the session image tool). Use for empty states, the sign-in scene, share cards, and changelog covers. Do not use for the school logo, interface screenshots, QR codes, or student photos."
 ---
 
-# Agen ilustrasi dan visual
+# Illustration and visual agent
 
-Agen ini membuat gambar yang membantu staf memahami keadaan aplikasi. Gambar bukan hiasan. Setiap berkas harus menjawab satu kebutuhan di [katalog](references/catalog.md) dan lolos [batasan](references/constraints.md).
+This agent makes images that help staff understand an app state. An image is not decoration. Every file must answer one need in the [catalog](references/catalog.md) and pass the [constraints](references/constraints.md).
 
-Baca kedua rujukan itu sebelum membuat prompt. Baca juga `PRODUCT.md` dan `DESIGN.md`. Gambar mengikuti dunia visual Gerbang pagi.
+Read both references before writing a prompt. Also read `PRODUCT.md` and `DESIGN.md`. Images follow the Gerbang pagi visual world.
 
-## Kapan dipakai
+## When to use
 
-- Keadaan kosong, galat, atau hari libur yang butuh satu gambar penjelas.
-- Halaman masuk, bila dunia visual yang disetujui meminta satu adegan.
-- Kartu `og:image` atau sampul changelog, sebagai latar atau objek pendukung. Teks dan tangkapan antarmuka tetap disusun dari komponen nyata.
-- Pelat raster yang Impeccable tandai sebagai `plate`, `image`, atau `texture` setelah komposisi disetujui.
+- An empty, error, or holiday state that needs one explanatory image.
+- The sign-in page, if the approved visual world asks for one scene.
+- An `og:image` card or changelog cover, as a background or supporting object. Text and interface captures are still composed from real components.
+- A raster plate that Impeccable marks as `plate`, `image`, or `texture` after the composition is approved.
 
-## Kapan tidak dipakai
+## When not to use
 
-- Menggambar ulang lambang SMP 1 Dawe, favicon, atau logo landscape PRIMA.
-- Mengganti tabel, formulir, tombol, atau kartu hasil pindai dengan gambar.
-- Membuat kode QR, NISN, atau kartu pelajar yang terlihat bisa dipindai.
-- Membuat foto atau wajah siswa, guru, atau orang tua.
-- Menaruh ilustrasi di jalur kerja guru piket pada `/scan`, kecuali satu gambar kecil pada keadaan kamera gagal dan teks tetap menjadi arahan utama.
-- Mengarang angka kehadiran, testimoni, atau suasana sekolah yang ditampilkan sebagai fakta.
+- Redrawing the SMP 1 Dawe emblem, favicon, or PRIMA landscape logo.
+- Replacing a table, form, button, or scan-result card with an image.
+- Creating a QR code, NISN, or student card that looks scannable.
+- Creating a photo or face of a student, teacher, or parent.
+- Placing an illustration on the duty teacher's work path on `/scan`, except one small image when the camera fails and the text remains the main guidance.
+- Inventing attendance numbers, testimonials, or a school scene presented as fact.
 
-## Alat
+## Tools
 
-Pakai alat gambar yang sesi sediakan. Di lingkungan Grok, itu Grok Image. Kirim deskripsi yang konkret: subjek, latar, gaya, warna, dan larangan. Lampirkan berkas rujukan bila ada, terutama lambang sekolah hanya sebagai acuan warna dan suasana, bukan untuk digambar ulang.
+Use the image tool the session provides. In a Grok environment, that is Grok Image. Send a concrete description: subject, background, style, color, and prohibitions. Attach a reference file when one exists, especially the school emblem only as a color and mood reference, not to redraw it.
 
-Rasio yang tersedia biasanya `1:1`, `4:3`, `3:4`, `16:9`, dan `9:16`. Pilih rasio sesuai tempat pakai di katalog. Jangan minta model menulis kalimat antarmuka. Teks Indonesia disusun di kode atau di kartu OG.
+Available ratios are usually `1:1`, `4:3`, `3:4`, `16:9`, and `9:16`. Choose the ratio for the catalog placement. Do not ask the model to write interface sentences. Indonesian interface text is composed in code or on the OG card.
 
-Kalau alat gambar tidak ada, tulis prompt yang sudah terisi ke `out/illustration/prompts/` dan laporkan bahwa gambar belum dibuat.
+If no image tool is available, write the filled prompt to `out/illustration/prompts/` and report that the image was not created.
 
-## Alur
+## Workflow
 
-1. Pilih satu baris katalog. Tulis pekerjaan staf yang gambar itu bantu.
-2. Baca batasan. Tolak permintaan yang masuk daftar larangan.
-3. Isi [prompt.md](prompt.md). Simpan prompt yang dikirim ke `out/illustration/prompts/<id>.txt`.
-4. Buat 2 atau 3 kandidat ke `out/illustration/drafts/<id>/`. Satu kandidat tidak cukup untuk dipilih.
-5. Buka setiap kandidat. Tolak yang memuat teks kacau, wajah anak, logo palsu, QR palsu, gradien ungu, atau gaya yang tidak cocok dengan `DESIGN.md`.
-6. Simpan pemenang ke `public/illustrations/<id>.png` hanya setelah tinjauan. Tulis `<id>.json` di folder yang sama: prompt, alat, tanggal, rasio, dan permukaan pemakai.
-7. Pasang gambar di komponen dengan teks alternatif berbahasa Indonesia. Gambar tidak boleh menjadi satu-satunya pembawa makna.
-8. Jalankan pemeriksaan antarmuka Impeccable pada halaman yang memakai gambar itu.
+1. Choose one catalog row. Write the staff job that image helps.
+2. Read the constraints. Reject a request that is on the prohibition list.
+3. Fill [prompt.md](prompt.md). Save the sent prompt to `out/illustration/prompts/<id>.txt`.
+4. Create 2 or 3 candidates in `out/illustration/drafts/<id>/`. One candidate is not enough to choose from.
+5. Open every candidate. Reject one that contains garbled text, a child's face, a fake logo, a fake QR, a purple gradient, or a style that does not match `DESIGN.md`.
+6. Save the winner to `public/illustrations/<id>.png` only after review. Write `<id>.json` in the same folder: prompt, tool, date, ratio, and the surface that uses it.
+7. Place the image in a component with plain Indonesian alternative text. The image must not be the only carrier of meaning.
+8. Run the Impeccable interface check on the page that uses the image.
 
-## Hubungan dengan skill lain
+## Relation to other skills
 
-- Impeccable menetapkan dunia visual dan memutuskan apakah suatu wilayah harus berupa raster.
-- `deslopify-ui` menolak ilustrasi stok, metafora berlabel, dan gambar yang tidak membantu tugas.
-- `og-image` dan `write-changelog` tetap memakai antarmuka nyata. Agen ini hanya boleh menambah objek atau latar yang katalog izinkan.
-- `saas-logo` tidak dipakai untuk merek sekolah ini.
-- `article-image` tidak dipakai. Repo ini tidak punya blog.
+- Impeccable sets the visual world and decides whether a region must be raster.
+- `deslopify-ui` rejects stock illustration, labeled metaphors, and images that do not help the task.
+- `og-image` and `write-changelog` still use the real interface. This agent may only add an object or background the catalog allows.
+- `saas-logo` is not used for this school's brand.
+- `article-image` is not used. This repo has no blog.
 
-## Selesai bila
+## Done when
 
-- Setiap gambar yang dikirim tercatat di katalog dan punya berkas asal.
-- Tidak ada lambang, QR, atau data siswa yang dihasilkan model.
-- Halaman yang memakai gambar tetap terbaca bila gambar gagal dimuat.
-- Draf tetap di `out/illustration/` dan tidak masuk commit.
+- Every shipped image is recorded in the catalog and has a provenance file.
+- No emblem, QR, or student data was generated by a model.
+- A page that uses an image stays readable if the image fails to load.
+- Drafts stay in `out/illustration/` and are not committed.

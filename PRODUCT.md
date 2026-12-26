@@ -8,76 +8,76 @@ web
 
 ## Users
 
-Staf SMP Negeri 1 Dawe Kudus. Siswa tidak punya akun dan tidak membuka aplikasi. Lima peran staf memakai halaman masuk yang sama:
+Staff of SMP Negeri 1 Dawe Kudus. Students have no accounts and do not open the app. Five staff roles share one sign-in page:
 
-- Guru piket memindai QR kedatangan di koridor sekolah yang terang, sering di HP, kadang di laptop.
-- Wali kelas melihat kehadiran kelasnya dan mengoreksi catatan yang sudah ada dengan alasan wajib.
-- TU mencari dan merawat data siswa di laptop. TU juga melihat absensi dan rekap, tanpa mengoreksi. TU dapat mengunduh Excel, PDF, flyer JPG, serta PDF daftar siswa dan daftar kelas.
-- Kepala sekolah melihat rekap kehadiran. Kepala sekolah dapat mengunduh Excel, PDF rekap, dan flyer JPG.
-- Admin mengatur sekolah, hari libur, logo, akun staf, dan cadangan data di laptop. Admin juga dapat mengoreksi catatan semua kelas.
+- The duty teacher scans arrival QR codes in a bright school corridor, often on a phone and sometimes on a laptop.
+- The homeroom teacher sees their class attendance and corrects an existing record with a required reason.
+- TU finds and maintains student records on a laptop. TU also views attendance and reports, and does not correct records. TU can download Excel, PDF, a JPG flyer, and the student and class list PDFs.
+- The headmaster sees the attendance recap and can download Excel, a recap PDF, and a JPG flyer.
+- Admin manages the school, holidays, logos, staff accounts, and backups on a laptop. Admin can also correct records for every class.
 
-Satu staf boleh memegang beberapa peran sekaligus.
+One staff member may hold several roles at once.
 
-Peran, tugas, dan batasan di atas diambil dari keputusan D-01 hingga D-53. Adegan pemakaian (koridor terang, HP guru piket, laptop TU atau admin) diambil dari brief perombakan UI dan ditandai sebagai inferensi.
+Roles, tasks, and limits come from decisions D-01 through D-57. The usage scenes, a bright corridor, a duty-teacher phone, and a TU or admin laptop, come from the UI brief and are marked as inference.
 
 ## Product Purpose
 
-PRIMA Absensi mencatat kedatangan siswa. Guru piket memindai QR yang hanya berisi NISN, atau memasukkan NISN secara manual dengan alasan jika kamera gagal atau kartu tertinggal. Sistem menyimpan satu catatan per siswa per hari sekolah. Tepat pada jam batas tetap Hadir. Setelah jam batas, status Terlambat. Hari libur menolak pencatatan.
+PRIMA Absensi records student arrival. The duty teacher scans a QR code that contains only the NISN, or enters the NISN manually with a reason when the camera fails or the card was left behind. The system stores one record per student per school day. Arrival exactly at the threshold stays Present. After the threshold, the status is Late. A holiday rejects recording.
 
-Keberhasilan: guru piket bisa mencatat siswa berikutnya tanpa kehilangan nama, kelas, dan status di layar. Wali kelas bisa melihat dan mengoreksi catatan kelasnya. TU dan kepala sekolah bisa membaca rekap dan mengunduh berkas yang diizinkan. Admin bisa menjaga pengaturan sekolah.
+Success means the duty teacher can record the next student without losing the name, class, and status on screen. The homeroom teacher can view and correct their class. TU and the headmaster can read the recap and download the files their role allows. Admin can keep school settings and backups.
 
 ## Positioning
 
-Satu sekolah, lima peran staf, QR NISN, dan satu catatan kedatangan per hari. Siswa tidak masuk aplikasi. Kartu QR dicetak dari data sekolah, bukan dari akun siswa.
+One school, five staff roles, a NISN QR code, and one arrival record per day. Students do not sign in. QR cards are printed from school data, not from a student account.
 
 ## Operating Context
 
-- Halaman masuk: username dan kata sandi, atau akun Google yang diizinkan admin. Bootstrap admin pertama hanya saat belum ada staf.
-- Pindai QR: kamera laptop atau HP, pilih perangkat, hasil nama, kelas, jam, dan status, 20 pemindaian terakhir, input manual NISN dengan alasan 3 sampai 300 karakter.
-- Data siswa: tabel, filter, kelas, impor XLSX dengan pratinjau selisih, kartu QR PDF ukuran KTP dan PNG.
-- Administrasi: pengaturan sekolah, hari libur, unggah logo, akun staf, penugasan wali kelas, serta cadangan data. Admin membuat cadangan sekarang, melihat cadangan terakhir, dan mengunduh berkas. Sistem juga membuat cadangan harian. Cadangan disimpan 3 tahun. Pemulihan otomatis belum tersedia.
-- Absensi kelas: tabel catatan per tanggal, filter kelas dan status, urutan nama atau jam datang, dan formulir koreksi wali kelas.
-- Rekap: tabel jumlah Hadir, Terlambat, Izin, Sakit, Alfa, dan siswa yang belum ada catatan. Staf dapat mengunduh Excel, PDF, dan flyer JPG sesuai filter.
-- Laporan kelas PDF dari `/attendance`. Daftar siswa dan daftar kelas PDF dari `/students` untuk TU dan admin.
+- Sign-in: username and password, or a Google account allowed by admin. First-admin setup appears only when no staff account exists.
+- Scan QR: laptop or phone camera, device picker, name, class, time, and status, the last 20 scans, and manual NISN entry with a reason of 3 to 300 characters.
+- Student data: table, filters, classes, XLSX import with a difference preview, and ID-card PDF and PNG QR cards.
+- Administration: school settings, holidays, logo upload, staff accounts, homeroom assignment, and backups. Admin can create a backup now, see the latest backup, and download files. The system also creates a backup on the last day of each month at 22:00. Backups are kept for 3 years. Automatic restore is not available.
+- Class attendance: a table for one date, class and status filters, sort by name or arrival time, and a homeroom correction form.
+- Recap: counts for Present, Late, Excused, Sick, Absent, and students with no record. Staff can download Excel, PDF, and a JPG flyer for the current filter.
+- Class report PDF from `/attendance`. Student list and class list PDFs from `/students` for TU and admin.
 
 ## Capabilities and Constraints
 
-Yang sudah ada: masuk, bootstrap, shell, beranda, pindai, data siswa, administrasi, tabel absensi kelas, koreksi catatan dengan alasan wajib, rekap kehadiran, serta unduhan Excel, PDF, dan flyer JPG. Laporan kelas PDF, daftar siswa PDF, dan daftar kelas PDF juga sudah bisa diunduh sesuai peran. Admin dapat membuat cadangan data, melihat daftar cadangan, dan mengunduh berkas. Sistem membuat cadangan harian dan menyimpan cadangan 3 tahun.
+Already shipped: sign-in, bootstrap, shell, home, scan, student data, administration, class attendance, correction with a required reason, attendance recap, and Excel, PDF, and JPG downloads. Class report PDF, student list PDF, and class list PDF can be downloaded by the allowed roles. Admin can create a backup, see the backup list, and download files. The system creates a monthly backup and keeps backups for 3 years.
 
-Yang belum ada dan tidak boleh ditampilkan seolah sudah jalan: uji lapangan kamera laptop dan HP, pemeriksaan hasil cetak di sekolah, serta pemulihan data dari cadangan. Daftar lengkap ada di `docs/agent/TASKS.md`.
+Not built, and must not be shown as if they work: a field test of laptop and phone cameras, a print check at school, and restore from a backup. The full list is in `docs/agent/TASKS.md`.
 
-Batasan teknis yang harus tetap: React + Hono, kontrak API, RBAC, aturan absensi, impor XLSX, kartu QR, perilaku pemindai. Lambang persegi `public/brand/logo-smp-1-dawe-square.jpg` adalah merek sekolah, favicon, cadangan BrandMark, dan cadangan kartu QR. Logo landscape PRIMA ada di `public/brand/logo-prima-landscape.png` dan dipakai di halaman masuk. Jangan membuat tiruannya.
+Technical limits that stay: React and Hono, API contracts, RBAC, attendance rules, XLSX import, QR cards, and scanner behavior. The square emblem `public/brand/logo-smp-1-dawe-square.jpg` is the school mark, favicon, BrandMark fallback, and QR-card fallback. The PRIMA landscape logo is `public/brand/logo-prima-landscape.png` and is used on the sign-in page. Do not invent a copy.
 
-Teks antarmuka memakai Bahasa Indonesia lugas dan menyapa staf dengan "Anda". Tanggal seperti "4 Juni 2026". Jam seperti "10.00".
+Staff interface copy is plain Indonesian and addresses staff as "Anda". Dates look like "4 Juni 2026". Times look like "10.00". Repository documents are English.
 
-Data contoh di layar, log, tangkapan, dan video harus fiktif.
+Sample data in screens, logs, and screenshots must be fictional. Do not create a video unless the user explicitly asks for one.
 
-Inferensi sesi ini: aplikasi dipakai di luar ruangan dan di kelas, jadi antarmuka terang. Palet navy sekolah `#14496b` dipertahankan kecuali dunia visual yang dikunci menggantinya dengan palet yang didokumentasikan dari sekolah. Plus Jakarta Sans dan Hugeicons dipertahankan karena sudah self-hosted dan menjadi keputusan brief.
+Inference for this product: the app is used outdoors and in classrooms, so the interface is light. The school navy `#14496b` stays unless a locked visual world replaces it with a documented school palette. Plus Jakarta Sans and Hugeicons stay because they are self-hosted and were required by the brief.
 
 ## Brand Commitments
 
-- Nama produk: PRIMA Absensi
-- Sekolah: SMP Negeri 1 Dawe Kudus
-- Lambang persegi resmi di `public/brand/logo-smp-1-dawe-square.jpg`
-- Logo landscape PRIMA resmi di `public/brand/logo-prima-landscape.png`
-- Suara: Bahasa Indonesia lugas, sapaan "Anda", sentence case
-- Jangan mengarang testimoni, logo pelanggan, atau angka pemakaian
+- Product name: PRIMA Absensi
+- School: SMP Negeri 1 Dawe Kudus
+- Official square emblem: `public/brand/logo-smp-1-dawe-square.jpg`
+- Official PRIMA landscape logo: `public/brand/logo-prima-landscape.png`
+- Voice: plain Indonesian, address "Anda", sentence case
+- Do not invent testimonials, customer logos, or usage numbers
 
 ## Evidence on Hand
 
-- Lambang persegi: `public/brand/logo-smp-1-dawe-square.jpg`, `public/favicon.png`, `public/apple-touch-icon.png`
-- Font: `public/fonts/plus-jakarta-sans-latin.woff2` dan `plus-jakarta-sans-latin-ext.woff2`
-- Logo landscape PRIMA: `public/brand/logo-prima-landscape.png`
-- Testimoni, angka pemakaian, foto siswa atau staf: tidak ada dan tidak boleh dikarang
+- Square emblem: `public/brand/logo-smp-1-dawe-square.jpg`, `public/favicon.png`, `public/apple-touch-icon.png`
+- Fonts: `public/fonts/plus-jakarta-sans-latin.woff2` and `plus-jakarta-sans-latin-ext.woff2`
+- PRIMA landscape logo: `public/brand/logo-prima-landscape.png`
+- Testimonials, usage numbers, and photos of students or staff: none, and they must not be invented
 
 ## Product Principles
 
-1. Tugas staf lebih dulu daripada hiasan. Guru piket harus membaca hasil pindai sambil siswa berikutnya maju.
-2. Satu catatan per siswa per hari. Status dan alasan harus jujur.
-3. Siswa tidak memakai aplikasi. Data siswa hanya untuk staf yang berwenang.
-4. Layar yang belum selesai mengatakan belum tersedia. Jangan menampilkan tabel atau angka palsu.
-5. Merek sekolah memakai berkas resmi. Model gambar tidak mengganti lambang, QR, atau foto.
+1. The staff task comes before decoration. The duty teacher must read the scan result while the next student steps up.
+2. One record per student per day. Status and reason must be honest.
+3. Students do not use the app. Student data is only for authorized staff.
+4. An unfinished screen says it is not available. Do not show a fake table or fake numbers.
+5. The school brand uses official files. An image model does not replace the emblem, a QR code, or a photo.
 
-## Accessibility & Inclusion
+## Accessibility and Inclusion
 
-Target sentuh harus bisa dipakai di HP. Fokus keyboard harus terlihat. Kontras teks isi minimal 4.5:1. Status kehadiran dibedakan dengan teks dan ikon, bukan warna saja. Hormati `prefers-reduced-motion`.
+Touch targets must work on a phone. Keyboard focus must be visible. Body text contrast is at least 4.5:1. Attendance status is distinguished by text and icon, not by color alone. Respect `prefers-reduced-motion`.

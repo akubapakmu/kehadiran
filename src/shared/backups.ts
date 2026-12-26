@@ -27,6 +27,7 @@ export {
   BackupManifestSchema,
   BackupSummarySchema,
   BackupTriggerSchema,
+  isLastSchoolDayOfMonth,
   manualBackupId,
   scheduledBackupId,
 } from "./domain.ts";

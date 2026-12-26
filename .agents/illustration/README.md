@@ -1,24 +1,24 @@
-# Agen ilustrasi dan visual
+# Illustration and visual agent
 
-Folder ini adalah rumah agen pembuat ilustrasi dan visual untuk PRIMA Absensi. Skill yang dibaca agen ada di [SKILL.md](SKILL.md).
+This folder is the home of the illustration and visual agent for PRIMA Absensi. The skill the agent reads is in [SKILL.md](SKILL.md).
 
-Pakai folder ini saat sesi perlu gambar yang kode tidak bisa menggambar dengan jujur: keadaan kosong, adegan masuk, kartu bagikan, atau sampul catatan rilis. Jangan pakai folder ini untuk mengganti lambang sekolah, menggambar antarmuka, atau membuat foto siswa.
+Use this folder when a session needs an image that code cannot draw honestly: an empty state, a sign-in scene, a share card, or a changelog cover. Do not use this folder to replace the school emblem, draw the interface, or create a student photo.
 
-## Isi folder
+## Folder contents
 
-| Berkas | Fungsi |
+| File | Function |
 | --- | --- |
-| [SKILL.md](SKILL.md) | Alur kerja agen, alat gambar, dan batas pemakaian |
-| [prompt.md](prompt.md) | Templat prompt gambar |
-| [references/catalog.md](references/catalog.md) | Daftar visual yang aplikasi ini butuhkan, beserta yang dilarang |
-| [references/constraints.md](references/constraints.md) | Aturan merek, privasi, dan penolakan hasil |
+| [SKILL.md](SKILL.md) | Agent workflow, image tools, and usage limits |
+| [prompt.md](prompt.md) | Image prompt template |
+| [references/catalog.md](references/catalog.md) | Visuals this app needs, and the ones that are forbidden |
+| [references/constraints.md](references/constraints.md) | Brand, privacy, and rejection rules |
 
-## Tempat berkas
+## File locations
 
-| Lokasi | Isi |
+| Location | Contents |
 | --- | --- |
-| `out/illustration/` | Draf dan lembar banding. Diabaikan Git. |
-| `public/illustrations/` | Aset yang sudah lolos tinjauan dan dipakai aplikasi |
-| `public/brand/` | Lambang resmi sekolah. Agen ilustrasi hanya membaca, tidak menimpa. |
+| `out/illustration/` | Drafts and comparison sheets. Ignored by Git. |
+| `public/illustrations/` | Assets that passed review and are used by the app |
+| `public/brand/` | Official school marks. The illustration agent only reads these and does not overwrite them. |
 
-Setiap berkas yang dikirim ke `public/illustrations/` wajib punya catatan asal: prompt yang benar-benar dikirim, alat, tanggal, dan permukaan yang memakainya.
+Every file sent to `public/illustrations/` must have a provenance record: the prompt that was actually sent, the tool, the date, and the surface that uses it.
