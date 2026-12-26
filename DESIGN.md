@@ -85,7 +85,7 @@ rounded: "{rounded.sm}"
 
 # Design System: PRIMA Absensi
 
-<!-- SEED: Gerbang pagi dipilih untuk perombakan ini. Perbarui token dari kode setelah layar selesai. -->
+<!-- Token mengikuti layar Gerbang pagi yang sudah dipakai. -->
 
 ## Overview
 

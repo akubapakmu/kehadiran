@@ -17,6 +17,6 @@ Gambar hanya untuk baris berstatus boleh. Baris lain dikerjakan dengan kode, ase
 | `student-photo` | Data siswa | Foto profil | — | Dilarang |
 | `qr-code` | Kartu pelajar | Kode QR NISN | — | Dilarang. Dibuat oleh pustaka `qrcode` |
 | `ui-screenshot` | Semua layar kerja | Tabel, formulir, hasil pindai | — | Dilarang. Bangun dengan komponen |
-| `attendance-chart` | Rekap | Angka kehadiran | — | Dilarang sampai ABS-08 dan ABS-09 punya data nyata |
+| `attendance-chart` | Rekap | Angka kehadiran | — | Dilarang. Rekap memakai tabel, PDF, dan flyer. Jangan mengarang grafik. |
 
-Keadaan kosong yang sudah ada di kode dan boleh mendapat gambar setelah desain ulang: belum ada siswa, belum ada kelas, belum ada pemindaian hari ini, kamera ditolak, dan hari libur. Keadaan "fitur belum tersedia" pada `/attendance` dan `/reports` cukup dengan teks dan tombol. Jangan menutupi fitur yang belum ada dengan ilustrasi seolah fitur itu sudah jalan.
+Keadaan kosong yang sudah ada di kode dan boleh mendapat gambar: belum ada siswa, belum ada kelas, belum ada pemindaian hari ini, kamera ditolak, dan hari libur. Absensi kelas dan rekap sudah jalan. Tampilkan data sekolah, bukan ilustrasi yang menggantikan tabel.

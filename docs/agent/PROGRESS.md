@@ -1,5 +1,11 @@
 # Progres aplikasi absensi
 
+## Keadaan sekarang
+
+- ABS-01 sampai ABS-14 selesai. Rancangan, README, katalog ilustrasi, dan daftar tugas diselaraskan dengan kode yang sudah jalan.
+- Sisa pekerjaan ada di [Daftar tugas](TASKS.md): ABS-15 uji lapangan kamera, ABS-16 pemeriksaan cetak di sekolah, ABS-17 pemulihan cadangan, ABS-18 keputusan prefiks `students/`.
+- Bagian di bawah adalah catatan sesi sebelumnya. Pernyataan lama di bagian itu menggambarkan keadaan saat sesi itu berjalan.
+
 ## Sesi rancangan awal
 
 | Pekerjaan          | Hasil                                                                                                                                          |

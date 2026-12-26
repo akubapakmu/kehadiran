@@ -12,7 +12,7 @@ SUBJEK
 {{benda atau tempat, bukan wajah orang. Contoh: kartu QR di tangan, gerbang sekolah pagi hari, meja TU dengan map kelas}}
 
 GAYA
-{{ikuti DESIGN.md. Jika belum ada: ilustrasi datar yang tenang, garis jelas, sedikit bayangan, cocok untuk layar kerja siang hari}}
+{{ikuti DESIGN.md. Ilustrasi datar yang tenang, garis jelas, sedikit bayangan, cocok untuk layar kerja siang hari}}
 
 WARNA
 Latar terang. Aksen utama navy sekolah sekitar #14496b, kecuali DESIGN.md menetapkan palet lain. Satu aksen saja. Tanpa gradien ungu, tanpa neon, tanpa kisi latar.
