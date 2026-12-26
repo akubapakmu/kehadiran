@@ -14,11 +14,11 @@ Staf SMP Negeri 1 Dawe Kudus. Siswa tidak punya akun dan tidak membuka aplikasi.
 - Wali kelas melihat kehadiran kelasnya dan mengoreksi catatan yang sudah ada dengan alasan wajib.
 - TU mencari dan merawat data siswa di laptop. TU juga melihat absensi dan rekap, tanpa mengoreksi. TU dapat mengunduh Excel, PDF, flyer JPG, serta PDF daftar siswa dan daftar kelas.
 - Kepala sekolah melihat rekap kehadiran. Kepala sekolah dapat mengunduh Excel, PDF rekap, dan flyer JPG.
-- Admin mengatur sekolah, hari libur, logo, dan akun staf di laptop. Admin juga dapat mengoreksi catatan semua kelas.
+- Admin mengatur sekolah, hari libur, logo, akun staf, dan cadangan data di laptop. Admin juga dapat mengoreksi catatan semua kelas.
 
 Satu staf boleh memegang beberapa peran sekaligus.
 
-Sesi ini tidak diwawancarai langsung. Peran, tugas, dan batasan di atas diambil dari keputusan D-01 hingga D-51 dan dari brief perombakan UI. Adegan pemakaian (koridor terang, HP guru piket, laptop TU atau admin) diambil dari brief itu dan ditandai sebagai inferensi.
+Sesi ini tidak diwawancarai langsung. Peran, tugas, dan batasan di atas diambil dari keputusan D-01 hingga D-53 dan dari brief perombakan UI. Adegan pemakaian (koridor terang, HP guru piket, laptop TU atau admin) diambil dari brief itu dan ditandai sebagai inferensi.
 
 ## Product Purpose
 
@@ -35,16 +35,16 @@ Satu sekolah, lima peran staf, QR NISN, dan satu catatan kedatangan per hari. Si
 - Halaman masuk: username dan kata sandi, atau akun Google yang diizinkan admin. Bootstrap admin pertama hanya saat belum ada staf.
 - Pindai QR: kamera laptop atau HP, pilih perangkat, hasil nama, kelas, jam, dan status, 20 pemindaian terakhir, input manual NISN dengan alasan 3 sampai 300 karakter.
 - Data siswa: tabel, filter, kelas, impor XLSX dengan pratinjau selisih, kartu QR PDF ukuran KTP dan PNG.
-- Administrasi: pengaturan sekolah, hari libur, unggah logo, akun staf, penugasan wali kelas.
+- Administrasi: pengaturan sekolah, hari libur, unggah logo, akun staf, penugasan wali kelas, serta cadangan data. Admin membuat cadangan sekarang, melihat cadangan terakhir, dan mengunduh berkas. Sistem juga membuat cadangan harian. Cadangan disimpan 3 tahun. Pemulihan otomatis belum tersedia.
 - Absensi kelas: tabel catatan per tanggal, filter kelas dan status, urutan nama atau jam datang, dan formulir koreksi wali kelas.
 - Rekap: tabel jumlah Hadir, Terlambat, Izin, Sakit, Alfa, dan siswa yang belum ada catatan. Staf dapat mengunduh Excel, PDF, dan flyer JPG sesuai filter.
 - Laporan kelas PDF dari `/attendance`. Daftar siswa dan daftar kelas PDF dari `/students` untuk TU dan admin.
 
 ## Capabilities and Constraints
 
-Yang sudah ada: masuk, bootstrap, shell, beranda, pindai, data siswa, administrasi, tabel absensi kelas, koreksi catatan dengan alasan wajib, rekap kehadiran, serta unduhan Excel, PDF, dan flyer JPG. Laporan kelas PDF, daftar siswa PDF, dan daftar kelas PDF juga sudah bisa diunduh sesuai peran.
+Yang sudah ada: masuk, bootstrap, shell, beranda, pindai, data siswa, administrasi, tabel absensi kelas, koreksi catatan dengan alasan wajib, rekap kehadiran, serta unduhan Excel, PDF, dan flyer JPG. Laporan kelas PDF, daftar siswa PDF, dan daftar kelas PDF juga sudah bisa diunduh sesuai peran. Admin dapat membuat cadangan data, melihat daftar cadangan, dan mengunduh berkas. Sistem membuat cadangan harian dan menyimpan cadangan 3 tahun.
 
-Yang belum ada dan tidak boleh ditampilkan seolah sudah jalan: uji lapangan kamera laptop dan HP, pemeriksaan hasil cetak di sekolah, serta cadangan berkala ke R2.
+Yang belum ada dan tidak boleh ditampilkan seolah sudah jalan: uji lapangan kamera laptop dan HP, pemeriksaan hasil cetak di sekolah, serta pemulihan data dari cadangan.
 
 Batasan teknis yang harus tetap: React + Hono, kontrak API, RBAC, aturan absensi, impor XLSX, kartu QR, perilaku pemindai. Lambang persegi `public/brand/logo-smp-1-dawe-square.jpg` adalah merek sekolah, favicon, cadangan BrandMark, dan cadangan kartu QR. Logo landscape PRIMA ada di `public/brand/logo-prima-landscape.png` dan dipakai di halaman masuk. Jangan membuat tiruannya.
 
