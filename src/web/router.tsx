@@ -19,6 +19,8 @@ import { AdminPage } from "@/routes/admin-page";
 import { HomePage } from "@/routes/home-page";
 import { LoginPage } from "@/routes/login-page";
 import { PlaceholderPage } from "@/routes/placeholder-page";
+import { ScanPage } from "@/routes/scan-page";
+import { StudentsPage } from "@/routes/students-page";
 
 function ProtectedLayout({
   allowedRoles,
@@ -116,14 +118,7 @@ const scanRoute = createRoute({
   path: "/scan",
   component: () => (
     <ProtectedLayout allowedRoles={["duty_teacher", "admin"]}>
-      {() => (
-        <PlaceholderPage
-          title="Pindai QR"
-          taskId="ABS-07"
-          summary="Pemindaian kartu QR NISN dengan webcam laptop atau kamera HP serta formulir catat manual ber-alasan bagi guru piket."
-          nextCriteria="Akan menerapkan barcode-detector (zxing-wasm), deteksi tepat jam batas = Hadir, penolakan hari libur otomatis (D-23), dan transaksi Firestore satu catatan per siswa per hari."
-        />
-      )}
+      {(session) => <ScanPage session={session} />}
     </ProtectedLayout>
   ),
 });
@@ -150,14 +145,7 @@ const studentsRoute = createRoute({
   path: "/students",
   component: () => (
     <ProtectedLayout allowedRoles={["tu", "admin"]}>
-      {() => (
-        <PlaceholderPage
-          title="Data Siswa"
-          taskId="ABS-06"
-          summary="Pengelolaan data siswa, daftar kelas, impor XLSX dengan pratinjau diff duplikat NISN, dan pembuatan kartu QR."
-          nextCriteria="Akan menerapkan D-21 (XLSX + pratinjau perubahan NISN duplikat) serta indeks unik studentNisns secara transaksional."
-        />
-      )}
+      {(session) => <StudentsPage session={session} />}
     </ProtectedLayout>
   ),
 });

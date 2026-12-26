@@ -5,8 +5,11 @@ import { inspectWorkerEnv } from "./lib/env.ts";
 import { FirestoreConflictError, FirestoreError } from "./lib/firestore.ts";
 import { adminRoutes } from "./routes/admin.ts";
 import { assetsRoutes } from "./routes/assets.ts";
+import { attendanceRoutes } from "./routes/attendance.ts";
 import { authRoutes } from "./routes/auth.ts";
+import { classesRoutes } from "./routes/classes.ts";
 import { meRoutes } from "./routes/me.ts";
+import { studentsRoutes } from "./routes/students.ts";
 
 const app = new Hono<WorkerAppEnv>()
   .basePath("/api")
@@ -25,6 +28,9 @@ const app = new Hono<WorkerAppEnv>()
   .route("/me", meRoutes)
   .route("/admin", adminRoutes)
   .route("/assets", assetsRoutes)
+  .route("/classes", classesRoutes)
+  .route("/students", studentsRoutes)
+  .route("/attendance", attendanceRoutes)
   .notFound((context) => {
     return context.json({ message: "Rute API tidak tersedia." }, 404);
   })
